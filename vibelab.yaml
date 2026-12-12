@@ -1,0 +1,62 @@
+# PICO Vibe Lab release configuration for Santa Gacha Desk (《圣诞盲盒扭蛋机 MR》)
+# Replace placeholder repo_url and headset screenshots before running `pico-release-cli-cn add`.
+
+app:
+  # Required, max 50 characters
+  name: "圣诞盲盒扭蛋机 MR"
+  # Required, max 80 characters
+  slogan: "在真实书桌扭出8款3D圣诞手办！捏碎盲盒爆极光烟花，自由摆桌一键拍大片。"
+  # Required, max 1000 characters
+  description: |-
+    《圣诞盲盒扭蛋机 MR》（Santa Gacha Desk）——专为 PICO OS 6 混合现实打造的超解压圣诞盲盒抽赏与书桌造景互动体验！
+
+    • 复古红金扭蛋机降临书桌：裸手捏合旋转金色旋钮，或一键「单抽 / 10连狂欢」，发光盲盒扭蛋沿滑道滚落托盘。
+    • 分级拆箱 + 圣诞好运签：轻点/捏碎盲盒触发 R 银雪 / SR 暖金 / SSR 全屋极光烟花爆发，并附带趣味圣诞好运签，开箱仪式感拉满！
+    • 8款原创 3D 圣诞手办自由装点书桌：包含姜饼人曲奇、礼帽小雪人、拐杖糖金铃、皇家胡桃夹子、红鼻鲁道夫、雪顶暖屋、极光水晶树与鎏金圣诞雪橇；支持空间自由拖拽摆放到真实桌面任意角落，轻点触发手办跳舞与空间铃音！
+    • 爽感保底 + 全屋极光庆典：3抽必出SR、5抽必出SSR，集齐3款或抽中SSR即可开启「全屋圣诞极光飘雪庆典」。
+    • 桌面摆件 ↔ 全屋奇境 + 一键「纯净拍大片模式」：隐藏全部 UI 面板，轻松拍摄 MR 第一视角打卡与二创视频。
+    全部 14 个低模 PBR .glb 模型、9 条 48kHz 空间音频与分层图标均为 100% 原创 CC0 资产，纯本地离线零眩晕。
+  # Required, select exactly 1 preset content tag key
+  tags:
+    - vibelab_server_vibe_app_tag_casual_puzzle
+  # Required: game | application
+  category: "game"
+  # Required: JPG/PNG, 1024x1024, <= 4MB
+  icon: "assets-src/icons/icon_preview_composite.png"
+  # Required before `add`: JPG/PNG, 2560x1440, <= 5MB (capture on PICO headset)
+  landscape: ""
+  # Required before `add`: 1-7 images, JPG/PNG, 2560x1440, <= 5MB each
+  detail_images: []
+  # Optional: 0-3 items; each item needs { file: "<.mp4, <= 500MB>", cover: "<JPG/PNG, 2560x1440, <= 5MB>" }
+  videos: []
+
+version:
+  # Required, max 50 characters
+  name: "1.0.0"
+  # Required, max 1000 characters — MUST include official competition keyword
+  notes: "参加「圣诞空间奇境」征集赛：首发《圣诞盲盒扭蛋机 MR》完整版，支持裸手旋转金色旋钮/10连狂欢、R/SR/SSR 分级粒子烟花拆箱与圣诞好运签、8款原创 3D 圣诞手办书桌自由拖拽摆放与点击跳舞、3抽SR/5抽SSR智能保底、全屋极光飘雪庆典、桌面/全屋模式切换与一键「纯净拍大片模式」。"
+  # Optional: contact email, max 155 bytes
+  contact_email: ""
+  # Optional: review notes, max 1000 characters
+  review_notes: |-
+    操作指南：支持裸手手势（捏合旋转/轻点金色旋钮扭蛋、轻点发光胶囊拆箱、捏住手办自由拖拽摆放、轻点手办触发跳舞）及 PICO 手柄（Trigger 点选/拖拽）。
+    内容与版权说明：纯本地离线混合现实体验，不收集或上传任何用户及房间数据；全部 14 个 .glb 模型、9 条 48kHz .wav 音频及 1024x1024 分层空间图标均为项目内 Python 脚本原创生成（CC0 1.0）。
+
+build:
+  # Required before `add`: https://github.com/<owner>/<repo>
+  repo_url: "https://github.com/Exalex/santa-gacha-desk"
+  # Required: public | private
+  repo_visibility: "public"
+  # Required: android_spatial | unity | ue | godot | custom
+  tech_stack: "android_spatial"
+  # Required: Claude Code | Codex CLI | Cursor | GitHub Copilot | Trae CLI | custom
+  ai_tool: "Trae CLI"
+  # Required: AI model name used during development
+  ai_model: "Gemini"
+  # Required: at least 1 supported feature flag
+  features:
+    - mixed_reality
+    - hand_tracking
+    - controller_support
+  # Optional: 0-3 unique teammate names, max 20 characters each
+  teammates: []
