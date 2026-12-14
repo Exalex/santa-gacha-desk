@@ -218,6 +218,39 @@ class ProceduralTextureLibrary:
             self._cache[ckey] = self._generate(key, size)
         return self._cache[ckey]
 
+    def get_resized(self, key: str, albedo_size: int, aux_size: int) -> TextureSet:
+        """
+        VRAM-friendly PBR texture fetch: generates high-quality base texture once at
+        max(albedo_size, aux_size) and caches cleanly downsampled Albedo (albedo_size)
+        and Normal/ORM/Emissive (aux_size) PNG bytes!
+        """
+        ckey = f"{key}_a{albedo_size}_x{aux_size}"
+        if ckey in self._cache:
+            return self._cache[ckey]
+        base_size = max(albedo_size, aux_size)
+        src = self.get(key, size=base_size)
+
+        def resize_png(png_b: Optional[bytes], target: int) -> Optional[bytes]:
+            if png_b is None or target >= base_size:
+                return png_b
+            im = Image.open(io.BytesIO(png_b))
+            if im.size[0] == target and im.size[1] == target:
+                return png_b
+            im = im.resize((target, target), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, format="PNG", compress_level=9)
+            return buf.getvalue()
+
+        out = TextureSet(
+            albedo_png=resize_png(src.albedo_png, albedo_size) or src.albedo_png,
+            normal_png=resize_png(src.normal_png, aux_size),
+            orm_png=resize_png(src.orm_png, aux_size),
+            emissive_png=resize_png(src.emissive_png, aux_size),
+            size=albedo_size,
+        )
+        self._cache[ckey] = out
+        return out
+
     def _generate(self, key: str, s: int) -> TextureSet:
         y, x = np.mgrid[0:s, 0:s].astype(np.float32) / float(s)
 
@@ -349,6 +382,112 @@ class ProceduralTextureLibrary:
                 encode_png(np.clip(alb * 255, 0, 255).astype(np.uint8)),
                 encode_png(height_to_normal_rgb(n * 0.6 + weave * 0.4, 2.0)),
                 encode_png(pack_orm_rgb(0.80 + 0.20 * n, rough, np.zeros((s, s), dtype=np.float32))),
+                size=s,
+            )
+
+        if key == "diorama_snow_ao":
+            # V5 Cinema-Grade Non-Overexposed Sculpted Snow Terrain:
+            # - Glacier shadow valleys: #7D96B8
+            # - Sunlit ridges/crests:   #B8CAE0 (strictly <= 0.82 reflectance, NEVER clips 255 white!)
+            # - Deep cool-blue Contact AO: #5A7194 under plinth, 4 pines, 7 rocks, fence & lantern post
+            # - Warm golden lantern glow pool: #E8B978 softly radiating on snow under (-0.176, 0.098)
+            # - Matte snow ORM roughness: 0.85-0.93, zero clearcoat, strong multi-octave normal relief
+            r_max = 0.260
+            wx = (x - 0.5) * (2.0 * r_max)
+            wz = (y - 0.5) * (2.0 * r_max)
+            rad = np.sqrt(wx * wx + wz * wz)
+            ang = np.arctan2(wz, wx)
+            rf = np.clip(rad / r_max, 0.0, 1.0)
+
+            # High-relief wind-swept snowdrift ripples + directional wind sastrugi
+            drift_n = tileable_fbm(s, [(4, 0.42), (10, 0.28), (28, 0.18), (80, 0.12)], 163)
+            wind_wave = np.sin((wx * 26.0 + wz * 14.0 + drift_n * 3.6) * math.pi) * 0.5 + 0.5
+            micro = tileable_value_noise(s, 224, 164)
+
+            # Match sculpted 3D snowdrift elevation troughs vs ridges for strong visual contour contrast
+            edge_t = np.clip((rf - 0.44) / 0.56, 0.0, 1.0)
+            ridge = (
+                0.52 * np.power(edge_t, 1.15) * (0.58 - 0.42 * np.sin(ang))
+                + 0.28 * edge_t * (np.sin(ang * 3.0 + 0.7) * 0.5 + 0.5)
+                + 0.20 * edge_t * (np.cos(ang * 5.0 - 0.4) * 0.5 + 0.5)
+            )
+            # Directional sunlit-ridge modulation (raking key from +X/+Z -> sunlit crests vs glacier troughs)
+            t_snow = np.clip(drift_n * 0.46 + ridge * 0.34 + wind_wave * 0.20, 0.0, 1.0)
+            t_snow = np.clip((t_snow - 0.18) / 0.68, 0.0, 1.0)
+
+            c_valley = np.array([0.490, 0.588, 0.722], dtype=np.float32)  # #7D96B8 glacier blue-grey trough
+            c_crest = np.array([0.722, 0.792, 0.878], dtype=np.float32)   # #B8CAE0 crisp cool snow crest (<=0.82!)
+            alb = c_valley * (1.0 - t_snow[..., None]) + c_crest * t_snow[..., None]
+
+            # Deep, unmistakable soft cool-blue Contact AO (#5A7194)
+            ao = np.ones((s, s), dtype=np.float32)
+
+            def bake_ao_disc(cx: float, cz: float, r_inner: float, r_outer: float, strength: float) -> None:
+                d = np.sqrt((wx - cx) ** 2 + (wz - cz) ** 2)
+                t = np.clip((d - r_inner) / max(r_outer - r_inner, 1e-5), 0.0, 1.0)
+                smooth = t * t * (3.0 - 2.0 * t)
+                ao[...] *= 1.0 - strength * (1.0 - smooth)
+
+            # 1. Central Gacha Machine Plinth deep contact shadow (r=0.125 pad -> rich penumbra to r=0.190)
+            bake_ao_disc(0.0, 0.0, 0.124, 0.190, 0.72)
+            # 2. All 4 Botanical Pine Trees (deep canopy shadow + dark trunk base)
+            for px, pz, r_can, r_tr in (
+                (-0.168, -0.132, 0.088, 0.032),
+                ( 0.162, -0.138, 0.082, 0.030),
+                (-0.205, -0.035, 0.066, 0.025),
+                ( 0.198, -0.042, 0.062, 0.024),
+            ):
+                bake_ao_disc(px, pz, r_tr * 0.4, r_can, 0.62)
+                bake_ao_disc(px, pz, 0.005, r_tr, 0.48)
+            # 3. All 7 Frosted Granite Boulders
+            for bx, bz, br in (
+                (-0.185, -0.085, 0.050),
+                (-0.145, -0.145, 0.040),
+                ( 0.175, -0.110, 0.048),
+                ( 0.205,  0.025, 0.035),
+                (-0.210,  0.040, 0.032),
+                ( 0.135,  0.155, 0.032),
+                ( 0.035, -0.195, 0.052),
+            ):
+                bake_ao_disc(bx, bz, br * 0.30, br * 1.25, 0.62)
+            # 4. Victorian Lantern Post base + 2 Miniature Parcels
+            bake_ao_disc(-0.176, 0.098, 0.008, 0.032, 0.56)
+            bake_ao_disc(-0.148, 0.122, 0.010, 0.034, 0.55)
+            bake_ao_disc(-0.175, 0.135, 0.008, 0.030, 0.52)
+            # 5. All 4 Wooden Snow Fence Posts + subtle arc shadow beneath rails (r=0.215 at -8..52 deg)
+            for deg in (-8.0, 12.0, 32.0, 52.0):
+                a_r = math.radians(deg)
+                bake_ao_disc(math.cos(a_r) * 0.215, math.sin(a_r) * 0.215, 0.006, 0.028, 0.58)
+            for deg in (2.0, 22.0, 42.0):
+                a_r = math.radians(deg)
+                bake_ao_disc(math.cos(a_r) * 0.215, math.sin(a_r) * 0.215, 0.004, 0.022, 0.32)
+            # 6. Outer walnut rim groove contact shadow
+            rim_ao = np.clip((rf - 0.87) / 0.13, 0.0, 1.0)
+            ao *= 1.0 - 0.42 * rim_ao * rim_ao
+
+            # Blend contact AO deeply toward rich cool-blue #5A7194
+            c_ao_tint = np.array([0.353, 0.443, 0.580], dtype=np.float32)  # #5A7194
+            occ = np.clip(1.0 - ao, 0.0, 1.0)[..., None]
+            alb = alb * (1.0 - occ * 0.82) + c_ao_tint * (occ * 0.82)
+
+            # Warm Golden Lantern Glow Pool (#E8B978) softly radiating onto snow right under (-0.176, 0.098)!
+            d_lan = np.sqrt((wx - (-0.176)) ** 2 + (wz - 0.098) ** 2)
+            lan_pool = np.exp(-((d_lan / 0.092) ** 2)) * np.clip((d_lan - 0.008) / 0.018, 0.25, 1.0)
+            c_warm_pool = np.array([0.910, 0.725, 0.471], dtype=np.float32)  # #E8B978
+            alb = alb * (1.0 - lan_pool[..., None] * 0.58) + c_warm_pool * (lan_pool[..., None] * 0.58)
+
+            # Clamp max snow albedo strictly below 0.82 on cool snow (warm lantern pool stays rich golden, never blown white!)
+            alb = np.clip(alb, 0.0, 0.88)
+
+            # Matte crisp snow ORM roughness strictly in [0.85, 0.93], zero metallic!
+            rough = np.clip(0.85 + (1.0 - drift_n) * 0.06 + (1.0 - wind_wave) * 0.02, 0.85, 0.93)
+            metal = np.zeros((s, s), dtype=np.float32)
+            # Strong multi-octave snowdrift normal map relief for oblique directional lighting
+            h = drift_n * 0.48 + ridge * 0.30 + wind_wave * 0.16 + micro * 0.06
+            return TextureSet(
+                encode_png(np.clip(alb * 255, 0, 255).astype(np.uint8)),
+                encode_png(height_to_normal_rgb(h, 5.4)),
+                encode_png(pack_orm_rgb(np.clip(ao * 0.88 + 0.12 * drift_n, 0.22, 1.0), rough, metal)),
                 size=s,
             )
 
@@ -1736,7 +1875,7 @@ class PBRMeshBuilder:
 
     # ---- glTF 2.0 Binary Export ----
 
-    def export_glb(self, out_path: str, max_tex_size: int = 1024) -> Tuple[int, int, Dict[str, List[float]]]:
+    def export_glb(self, out_path: str, max_tex_size: int = 1024, max_aux_size: Optional[int] = None, per_key_albedo: Optional[Dict[str, int]] = None) -> Tuple[int, int, Dict[str, List[float]]]:
         """
         Serialize to strict glTF 2.0 binary (.glb) with embedded PNG PBR textures,
         TEXCOORD_0, TANGENT, and PICO 6.3 verified PBR material extensions.
@@ -1825,8 +1964,9 @@ class PBRMeshBuilder:
             mat_exts: dict = {}
 
             if m.texture_key is not None:
-                eff_size = min(m.texture_size, max_tex_size)
-                tset = self.tex_lib.get(m.texture_key, size=eff_size)
+                eff_albedo = min(m.texture_size, per_key_albedo.get(m.texture_key, max_tex_size) if per_key_albedo else max_tex_size)
+                eff_aux = min(eff_albedo, max_aux_size if max_aux_size is not None else eff_albedo)
+                tset = self.tex_lib.get_resized(m.texture_key, albedo_size=eff_albedo, aux_size=eff_aux)
                 pbr_dict["baseColorTexture"] = {"index": add_png_texture(tset.albedo_png)}
                 if tset.orm_png is not None:
                     orm_idx = add_png_texture(tset.orm_png)

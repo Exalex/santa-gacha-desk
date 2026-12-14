@@ -1,11 +1,21 @@
 # Gradle & Android build artifacts
-app/.gradle/
-app/.kotlin/
-app/.idea/
+.gradle/
+.kotlin/
+.idea/
+build/
 app/build/
-app/app/build/
-app/local.properties
+local.properties
 *.iml
+*.jks
+*.keystore
+
+# Keep Gradle Wrapper jar tracked for PICO Vibe Lab cloud builder
+!gradle/wrapper/gradle-wrapper.jar
+
+# Large local video assets (keep GitHub repo lightweight; local file kept for Vibe Lab upload)
+store-assets/*.mp4
+
+# OS & Python cache
 .DS_Store
 __pycache__/
 *.pyc

@@ -1,68 +1,60 @@
-# 🎁 圣诞盲盒扭蛋机 MR | Santa Gacha Desk
+# 🎁 圣诞盲盒扭蛋机 MR | Santa Gacha Desk (V4.1)
 
 > **PICO × TRAE「圣诞空间奇境」Vibe Coding 空间应用征集赛 · 旗舰参赛作品**
-> **参加「圣诞空间奇境」征集赛** · Package: `com.picoapp.santagachadesk` · PICO OS 6 Mixed Reality (`StageStyle.Mixed` + `UpperLimbRenderMode.Visible`)
+> **参加「圣诞空间奇境」征集赛** · Package: `com.picoapp.santagachadesk` · PICO OS 6 Mixed Reality (`StageStyle.Mixed` + `UpperLimbRenderMode.Visible` + Native `eye_hand` Eye-Gaze)
 
-![Santa Gacha Desk V3 High-Poly PBR 3D Showcase](docs/showcase_preview.png)
+![Santa Gacha Desk V4.1 High-Poly PBR Showcase](docs/showcase_preview.png)
 
-### 📸 PICO OS 6 实机 MR 渲染画面（V3 高精 PBR 扭蛋机 + 实木玻璃珍宝柜）
+### 📸 PICO OS 6 实机/模拟器混合现实截图 | Live PICO OS 6 MR Captures
 
-![V3实机扭蛋机与手办展柜](docs/v3_live_mr_gacha.jpg)
-
----
-
-## ✨ 产品亮点 | Highlights
-
-把真实书桌变成一座复古红金 **MR 圣诞盲盒扭蛋机**！无需手柄，伸出真实双手即可扭动鎏金旋钮、掉落发光扭蛋、捏碎拆箱触发分级圣诞烟花，并把 8 款原创 3D 圣诞手办自由摆放在真实书桌与客厅的任意角落。
-
-- **🎡 真实手感扭蛋循环 (Crank & Dispense)**：裸手捏合/轻点/拖拽复古金色旋钮 (`gacha_knob.glb`)，或一键 **「🎲 单抽扭蛋 / 🎉 10连狂欢」**，旋钮 360° 顺滑转动并伴随机械棘轮空间音效，发光扭蛋沿滑道弹跳落入托盘。
-- **💥 分级盲盒拆箱 + 圣诞好运签 (Tiered Unbox & Viral Fortune Hooks)**：轻点或捏碎托盘上的 R / SR / SSR 扭蛋触发分级 GPU 粒子爆发（R 银白初雪、SR 暖金星雨、SSR 全屋极光烟花齐放），并弹出专属圣诞好运签（如 `👑 今日圣诞欧皇附体！全屋极光为你点亮！`），天然适配短视频开箱爆款钩子。
-- **🧸 8 款 100% 原创 3D 圣诞手办自由摆桌 (Free Desk Decorating)**：
-  - **R 经典款 (3)**：姜饼人曲奇 (`fig_gingerbread`)、礼帽小雪人 (`fig_snowman`)、拐杖糖金铃 (`fig_candy_bell`)
-  - **SR 闪耀款 (3)**：皇家胡桃夹子 (`fig_nutcracker`)、红鼻鲁道夫 (`fig_reindeer`)、雪顶暖屋 (`fig_mini_cabin`)
-  - **SSR 极光典藏 (2)**：极光水晶树 (`fig_aurora_tree`)、鎏金圣诞雪橇 (`fig_golden_sleigh`)
-  - 每款手办均具备 `CollisionComponent` + `InteractableComponent` + `HoverEffectComponent`，支持**空间自由拖拽摆放**及**轻点触发跳舞 + 空间铃音**！
-- **🎯 爽感保底 + 全屋极光飘雪庆典 (Smart Pity & Room Celebration)**：
-  - **3 抽必出 SR+、5 抽必出 SSR** 硬保底 + 未解锁优先机制，确保前 3–5 抽必定高潮迭起。
-  - 集齐 **≥ 3 款不同手办**或**任意抽中 SSR** 即可解锁并点亮 **「🌌 全屋圣诞极光飘雪庆典」**。
-- **📷 一键「纯净拍大片模式」+ 桌面/全屋无感切换**：支持 **桌面摆件 ↔ 全屋奇境** 丝滑缩放过渡；点击 **「📷 纯净拍大片」** 一键隐藏全部 UI 面板，轻松拍摄高颜值 MR 第一视角短视频与玩家二创视频！
+| 博物馆级 3D 扭蛋生态盘 + 珍宝展柜 + 原生空间玻璃 UI | 实时拆盒开箱 + 8 款手办收藏与 6DoF 房间定格 |
+| :---: | :---: |
+| ![Live PICO OS 6 Overview](docs/emu_live_overview.png) | ![Live PICO OS 6 Unboxed](docs/emu_live_unboxed.png) |
 
 ---
 
-## 🎮 交互指南 | Controls
+## ✨ V4.1 旗舰产品亮点 | Highlights
 
-| 交互目标 | 裸手手势 (Hand Tracking) | 手柄 / 射线 (Controller / Gaze) | 触发效果 |
-| --- | --- | --- | --- |
-| **金色旋钮 / 机身** | 捏合轻点或拖拽 | Trigger 点选 | 360° 旋转旋钮，掉落 R / SR / SSR 盲盒扭蛋 |
-| **托盘发光扭蛋** | 捏合轻点 | Trigger 点选 | 拆开盲盒，爆发分级 GPU 粒子 + 弹出好运签 + 生成 3D 手办 |
-| **桌面 3D 手办** | 捏住自由拖拽 | Grip / Trigger 拖拽 | 自由摆放在真实书桌/客厅任意位置 |
-| **桌面 3D 手办** | 轻点 | Trigger 轻点 | 触发手办开心跳跃旋转舞蹈 + 3D 空间清脆音效 |
-| **左侧控台面板** | 戳击 / 射线点击 | Trigger 点击 | 单抽、10连、桌面/全屋切换、极光庆典开关、纯净拍大片模式 |
-| **右侧图鉴面板** | 戳击 / 射线点击 | Trigger 点击 | 查看 8 款收集进度与保底计数、一键整齐陈列、清空桌面 |
+把真实书桌与客厅变成一座 **博物馆级 MR 圣诞盲盒扭蛋生态馆**！支持 **PICO OS 6 原生眼手协同 (`eye_hand` 眼动凝视 + 捏合)** 与 **双手裸手/手柄**，扭动鎏金旋钮、真实拆开缎带礼盒、在 3D 实景珍宝展柜欣赏 8 款高精 PBR 圣诞手办，并永久定格摆放在真实房间的任意角落！
+
+- **🌲 高精 PBR 材质 + 冬日微缩生态盘 + HDR 工作室光照 (Photorealistic PBR & Eco-Diorama)**：
+  - 26 个 100% 原创程序化高模 PBR `.glb` 资产（内嵌 1024px Albedo + Normal + ORM + Emissive 贴图，`KHR_materials_clearcoat`/`ior`/`sheen`/`anisotropy`/`emissive_strength`），配合本地 `holiday_studio.hdr` 工作室 IBL 反射与零黑影柔光布光。
+  - 复古红金黄铜玻璃穹顶扭蛋机坐落于覆盖雪坡、4 棵多层拟真霜雪松树与暖光维多利亚雪夜路灯的冬日微缩生态盘 (`eco_diorama_base.glb`) 之上。
+- **🏛️ 实体 3D 博物馆珍宝展柜 (`display_cabinet.glb`)**：
+  - 三层黑胡桃木与拉丝黄铜实体展柜（顶部 SSR 鎏金穹顶、中层 SR 星耀画廊、底层 R 经典雪屋），内置 3 路暖白层板博物馆补光。
+  - 已解锁的 8 款圣诞手办在对应展位 **真实 3D 匀速自转展示**，轻点展柜内任意已解锁藏品（或底部「取物」键）即可将其取出并自由摆放进真实客厅！
+- **🎀 多段式物理「真实拆礼盒」仪式 (Physical Multi-Part Unboxing)**：
+  - 旋转黄铜旋钮 → 分体金属扭蛋滚落绒面托盘 + 丝绒格子/金箔/极光全息多部件礼盒浮现 → 眼手捏合/轻点拆盒 → 丝带盒盖掀飞旋转 + 稀有度光柱冲天 + 分级 GPU 粒子烟花 + 3D 手办从盒中升起并弹出圣诞好运签！
+- **🧊 PICO OS 6 原生空间玻璃 UI + `eye_hand` 眼手协同**：
+  - 居中悬浮 VisionOS / PICO OS 6 原生磨砂玻璃灵动操作栏 (`Material.Regular` / `Material.Thick`)，采用高对比深炭墨排版、66dp+ 眼动友好大按键 (`单抽` · `十连` · `拆盒/取物` · `声音` · `纯净`)，零边缘裁切、一键进入纯净拍大片模式。
+- **📍 全屋 6DoF 永久空间锚定 (`WorldTrackingManager` + 原子 JSON 持久化)**：
+  - 摆放进真实房间的 3D 手办挂载于独立的世界根 (`worldPlacedRoot`)，支持空间自由拖拽与双手旋转；每次落位自动原子写入 6DoF 坐标并绑定硬件 `WorldAnchor`，**切换尺度、走动或重启应用后 100% 精准原位还原，永不飘移打散**！
+
+---
+
+## 🎮 交互指南 | Controls (`eye_hand` / Hand Tracking / Controller)
+
+| 交互目标 | 眼手协同 (`eye_hand`) / 裸手 / 手柄 | 触发效果 |
+| --- | --- | --- |
+| **底部居中原生玻璃栏** | 眼动凝视 + 捏合 / Trigger 点击 | `单抽`、`十连`、`拆盒/取物`、`声音`、`纯净`（隐藏全部面板拍大片） |
+| **金色旋钮 / 扭蛋机** | 凝视捏合 / 拖拽 | 360° 机械棘轮旋转旋钮，掉落分体扭蛋与多部件物理礼盒 |
+| **托盘扭蛋 / 缎带礼盒** | 凝视捏合 / 轻点 | 掀飞丝带盒盖，触发 R/SR/SSR 光柱与烟花粒子爆发并解锁手办 |
+| **3D 珍宝展柜藏品** | 凝视捏合 / 轻点 | 将已解锁的 3D 手办直接取出投放到真实房间中 |
+| **房间内 3D 手办** | 捏住拖拽 / 双手旋转 / 轻点 | 全屋自由 6DoF 摆放（重启自动还原）、轻点触发跳跃旋转舞蹈与空间铃音 |
 
 ---
 
 ## 🧱 技术架构 | Architecture
 
-- **SDK & Stack**: PICO Spatial SDK `6.3.4` (`com.pico.spatial:bom:6.3.4`), Android API 35 (`arm64-v8a`), Kotlin `2.1.20`, Jetpack Compose Spatial UI (`PicoTheme`, `SpatialView`, `AttachmentPanel`).
+- **SDK & Stack**: PICO Spatial SDK `6.3.4` (`com.pico.spatial:bom:6.3.4`), Android API 35 (`arm64-v8a`), Kotlin `2.1.20`, Jetpack Compose Spatial UI (`PicoTheme`, `SpatialView`, `AttachmentPanelStyle(Material.Regular/Thick)`), `WorldTrackingManager`.
 - **核心模块 (`app/app/src/main/java/com/picoapp/santagachadesk/`)**:
-  - `contract/GachaContract.kt`: 纯 JVM 状态、手办图鉴、资源清单与动作定义。
-  - `core/GachaEngine.kt`: 概率权重、3抽SR / 5抽SSR 硬保底、软防重复与好运签生成器。
-  - `core/GachaStore.kt`: 单向数据流 MVI 状态容器 (`StateFlow<GachaState>`)。
-  - `scene/GachaStageController.kt` & `GachaAnimationSystem`: ECS 3D 场景控制、旋钮动画、滑道弹跳、手办自由拖拽与跳跃舞蹈系统。
-  - `scene/GachaParticleEffects.kt`: 基于 `ParticleComponent` 的分级拆箱爆发与全屋极光飘雪系统。
-  - `audio/SpatialAudioController.kt`: 立体声八音盒 BGM (`ChannelAudioComponent`) + 8 路单声道 3D HRTF 音效池 (`ObjectAudioComponent`，严格控制在 20 路控制器以内)。
-  - `ui/`: `GachaControlPanel.kt`、`CollectionBookPanel.kt`、`FortuneRevealBanner.kt`。
-
----
-
-## 🎨 100% 原创 CC0 资产 | Original Procedural Assets
-
-所有 3D 模型、空间音频与分层图标均由 `assets-src/` 下的 Python 脚本 100% 原创程序化生成（CC0 1.0，无第三方版权风险）：
-
-- **14 个低模 PBR `.glb` 模型** (`assets-src/generate_glb.py`，总计 19,496 三角面，远低于移动 XR 72/90Hz 渲染预算)
-- **9 条 48kHz 16-bit `.wav` 空间音频** (`assets-src/synth_audio.py`，1 条立体声八音盒 BGM + 8 条单声道 3D 点声源 SFX)
-- **1024×1024 分层空间图标** (`assets-src/generate_icons.py`) + **多角度 3D 实模渲染展示图** (`assets-src/render_showcase.py` -> `docs/showcase_preview.png`)
+  - `contract/GachaContract.kt`: 纯 JVM 状态、8 款手办与展柜 8 展位精确坐标定义。
+  - `core/GachaEngine.kt`: 权重随机、3 抽 SR / 5 抽 SSR 硬保底、未收录优先与圣诞好运签引擎。
+  - `core/GachaPersistence.kt` & `core/GachaStore.kt`: 单向数据流 MVI 状态与原子 `.tmp -> rename` 6DoF JSON 持久化。
+  - `scene/RoomAnchorManager.kt`: 双层持久化桥接（JSON 秒级还原 + PICO OS 6 `WorldTrackingManager` 硬件 `WorldAnchor` 绑定）。
+  - `scene/GachaStageController.kt` & `GachaAnimationSystem`: 并行 IO 加载 26 个 PBR `.glb` + HDR IBL 反射、3 层博物馆补光、物理开箱与 3 独立世界根隔离 (`machineStageRoot` / `cabinetRoot` / `worldPlacedRoot`)。
+  - `audio/SpatialAudioController.kt`: 立体声八音盒 BGM + 8 路单声道 3D HRTF 音效池。
+  - `ui/NativeGlassPanels.kt`: 高对比深炭墨原生 PICO OS 6 空间玻璃操作栏、珍宝柜顶栏与开箱横幅。
 
 ---
 
@@ -74,12 +66,12 @@
 # 1. 激活独立工具链（JDK 21 / Android SDK 35 / Gradle Home）
 . d:\workspace\antiWorkspace\picoApp\env\activate.ps1
 
-# 2. 重新生成并校验全部 3D / 音频 / 图标资产（可选）
+# 2. 校验全部 V3/V4 PBR 3D 模型、HDR 贴图、空间音频与图标资产（可选）
 python .\assets-src\validate_assets.py
 
-# 3. 运行 JVM 单元测试并构建 Debug APK
+# 3. 运行全部 15 项 JVM 单元测试并构建 Debug APK
 Set-Location .\app
-.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon
 ```
 
 构建产物：`app/app/build/outputs/apk/debug/app-debug.apk`

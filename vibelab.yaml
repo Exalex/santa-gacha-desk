@@ -1,49 +1,53 @@
-# PICO Vibe Lab release configuration for Santa Gacha Desk (《圣诞盲盒扭蛋机 MR》)
-# Replace placeholder repo_url and headset screenshots before running `pico-release-cli-cn add`.
+# PICO Vibe Lab release configuration for Santa Gacha Desk V7 (《圣诞盲盒扭蛋机 MR》)
 
 app:
   # Required, max 50 characters
   name: "圣诞盲盒扭蛋机 MR"
   # Required, max 80 characters
-  slogan: "在真实书桌扭出8款3D圣诞手办！捏碎盲盒爆极光烟花，自由摆桌一键拍大片。"
+  slogan: "3D胡桃木圣诞PAD拧盲盒！集16款隐藏手办，触发满屋大雪与圣诞老人飞跃客厅！"
   # Required, max 1000 characters
   description: |-
-    《圣诞盲盒扭蛋机 MR》（Santa Gacha Desk）——专为 PICO OS 6 混合现实打造的超解压圣诞盲盒抽赏与书桌造景互动体验！
+    《圣诞盲盒扭蛋机 MR》（Santa Gacha Desk V7）——专为 PICO OS 6 混合现实打造的高品质圣诞盲盒抽赏、空间珍宝陈列与客厅奇迹互动体验！
 
-    • 复古红金扭蛋机降临书桌：裸手捏合旋转金色旋钮，或一键「单抽 / 10连狂欢」，发光盲盒扭蛋沿滑道滚落托盘。
-    • 分级拆箱 + 圣诞好运签：轻点/捏碎盲盒触发 R 银雪 / SR 暖金 / SSR 全屋极光烟花爆发，并附带趣味圣诞好运签，开箱仪式感拉满！
-    • 8款原创 3D 圣诞手办自由装点书桌：包含姜饼人曲奇、礼帽小雪人、拐杖糖金铃、皇家胡桃夹子、红鼻鲁道夫、雪顶暖屋、极光水晶树与鎏金圣诞雪橇；支持空间自由拖拽摆放到真实桌面任意角落，轻点触发手办跳舞与空间铃音！
-    • 爽感保底 + 全屋极光庆典：3抽必出SR、5抽必出SSR，集齐3款或抽中SSR即可开启「全屋圣诞极光飘雪庆典」。
-    • 桌面摆件 ↔ 全屋奇境 + 一键「纯净拍大片模式」：隐藏全部 UI 面板，轻松拍摄 MR 第一视角打卡与二创视频。
-    全部 14 个低模 PBR .glb 模型、9 条 48kHz 空间音频与分层图标均为 100% 原创 CC0 资产，纯本地离线零眩晕。
+    • 拟真 3D 圣诞操控体系：摒弃生硬浮窗，原创 3D 胡桃木黄铜圣诞 PAD、与柜体严丝合缝的 3D 博物馆珍宝柜冠匾与鎏金好运卷轴，全面适配 `eye_hand` 眼手凝视捏合与手柄操控。
+    • 物理感拧扭蛋与丝带礼盒拆箱：水晶球罩内彩蛋真实翻滚，丝带格纹礼盒盖弹开、光柱升腾，手办逐级跃出并附带趣味圣诞好运签。
+    • 16 目标双轨图鉴（8 常规 + 8 星光隐藏款 SP / SSR+）：集齐 8 款原创 3D 圣诞手办外，更含自带旋转黄金星环光晕的隐藏款 SP 与特级隐藏 SSR+，三层博物馆珍宝柜实时旋转陈列。
+    • 星尘币与 3 组空间摆件共鸣：轻拍客厅手办、点击头顶飞过的圣诞老人或将契合摆件摆入 42cm 内即可触发共鸣彩蛋与星尘币奖励，附贴心圣诞袜保底补给绝不卡关。
+    • 客厅级「圣诞终极大奇迹」：集齐 8/8 常规款或抽中任意 SSR+ 特级隐藏，即刻触发 3.8m 全屋飘飘大雪、恢弘圣诞颂歌与圣诞老人驾驯鹿雪橇环飞客厅！支持 6DoF 房间锚点持久保存与「纯净拍大片模式」。
   # Required, select exactly 1 preset content tag key
   tags:
     - vibelab_server_vibe_app_tag_casual_puzzle
   # Required: game | application
   category: "game"
   # Required: JPG/PNG, 1024x1024, <= 4MB
-  icon: "assets-src/icons/icon_preview_composite.png"
-  # Required before `add`: JPG/PNG, 2560x1440, <= 5MB (capture on PICO headset)
-  landscape: ""
-  # Required before `add`: 1-7 images, JPG/PNG, 2560x1440, <= 5MB each
-  detail_images: []
+  icon: "store-assets/icon_1024x1024.png"
+  # Required: JPG/PNG, 2560x1440, <= 5MB
+  landscape: "store-assets/cover_2560x1440.jpg"
+  # Required: 1-7 images, JPG/PNG, 2560x1440, <= 5MB each
+  detail_images:
+    - "store-assets/detail_01_finale_santa_2560x1440.jpg"
+    - "store-assets/detail_02_3d_pad_unbox_2560x1440.jpg"
+    - "store-assets/detail_03_cabinet_hidden_sp_2560x1440.jpg"
+    - "store-assets/detail_04_pbr_craft_persist_2560x1440.jpg"
   # Optional: 0-3 items; each item needs { file: "<.mp4, <= 500MB>", cover: "<JPG/PNG, 2560x1440, <= 5MB>" }
-  videos: []
+  videos:
+    - file: "store-assets/trailer_santa_gacha_desk_v7.mp4"
+      cover: "store-assets/cover_2560x1440.jpg"
 
 version:
   # Required, max 50 characters
   name: "1.0.0"
-  # Required, max 1000 characters — MUST include official competition keyword
-  notes: "参加「圣诞空间奇境」征集赛：首发《圣诞盲盒扭蛋机 MR》完整版，支持裸手旋转金色旋钮/10连狂欢、R/SR/SSR 分级粒子烟花拆箱与圣诞好运签、8款原创 3D 圣诞手办书桌自由拖拽摆放与点击跳舞、3抽SR/5抽SSR智能保底、全屋极光飘雪庆典、桌面/全屋模式切换与一键「纯净拍大片模式」。"
+  # Required, max 1000 characters — MUST start with official competition keyword
+  notes: "参加「圣诞空间奇境」征集赛：首发《圣诞盲盒扭蛋机 MR》V7 终极典藏版，包含 3D 胡桃木黄铜圣诞 PAD 与一体式博物馆珍宝柜冠匾、鎏金好运卷轴、16 目标图鉴（8 常规 + 8 旋转黄金光环隐藏款 SP/SSR+）、星尘币与 3 组客厅摆件共鸣彩蛋、6DoF 房间摆放持久化、眼手凝视交互，以及集齐 8/8 或抽中 SSR+ 自动触发的「满屋飘飘大雪 + 圣诞颂歌 + 圣诞老人驾驯鹿雪橇环飞客厅」终极大奇迹！"
   # Optional: contact email, max 155 bytes
   contact_email: ""
   # Optional: review notes, max 1000 characters
   review_notes: |-
-    操作指南：支持裸手手势（捏合旋转/轻点金色旋钮扭蛋、轻点发光胶囊拆箱、捏住手办自由拖拽摆放、轻点手办触发跳舞）及 PICO 手柄（Trigger 点选/拖拽）。
-    内容与版权说明：纯本地离线混合现实体验，不收集或上传任何用户及房间数据；全部 14 个 .glb 模型、9 条 48kHz .wav 音频及 1024x1024 分层空间图标均为项目内 Python 脚本原创生成（CC0 1.0）。
+    操作指南：完整支持 PICO OS 6 眼手追踪（eye_hand 凝视捏合）与手柄 Trigger 交互：点击 3D 圣诞 PAD「单抽/十连/拆盒/取物/声音/纯净」或直接点击机器旋钮抽赏；点击礼盒拆箱；自由拖拽摆放 3D 手办、扭蛋机微生态底座与珍宝柜，点击珍宝柜冠匾「归位/整理/奇迹」一键管理，点击客厅手办与头顶飞过的圣诞老人可收获星尘币。
+    内容与版权说明：纯本地离线混合现实应用，不上传任何用户或房间数据；全部 33 枚原创 PBR .glb 模型、12 条 48kHz .wav 空间音频与海报素材均为项目内原创制作（CC0 1.0）。
 
 build:
-  # Required before `add`: https://github.com/<owner>/<repo>
+  # Required: https://github.com/<owner>/<repo>
   repo_url: "https://github.com/Exalex/santa-gacha-desk"
   # Required: public | private
   repo_visibility: "public"
@@ -57,6 +61,7 @@ build:
   features:
     - mixed_reality
     - hand_tracking
+    - eye_tracking
     - controller_support
   # Optional: 0-3 unique teammate names, max 20 characters each
   teammates: []

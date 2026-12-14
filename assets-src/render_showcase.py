@@ -394,6 +394,8 @@ def main() -> None:
     diorama = load_glb_primitives(os.path.join(models_dir, "eco_diorama_base.glb"))
     machine = load_glb_primitives(os.path.join(models_dir, "gacha_machine.glb"))
     knob = load_glb_primitives(os.path.join(models_dir, "gacha_knob.glb"))
+    dome_a = load_glb_primitives(os.path.join(models_dir, "dome_capsules_a.glb"))
+    dome_b = load_glb_primitives(os.path.join(models_dir, "dome_capsules_b.glb"))
     unbox_base = load_glb_primitives(os.path.join(models_dir, "unbox_gift_base_ssr.glb"))
     unbox_lid = load_glb_primitives(os.path.join(models_dir, "unbox_gift_lid_ssr.glb"))
 
@@ -401,6 +403,8 @@ def main() -> None:
         [
             (diorama, (0.0, 0.0, 0.0), 1.0),
             (machine, (0.0, 0.022, 0.0), 1.0),
+            (dome_a, (0.0, 0.022 + 0.246, 0.0), 1.0),
+            (dome_b, (0.0, 0.022 + 0.246, 0.0), 1.0),
             (knob, (0.0, 0.022 + 0.112, 0.088), 1.0),
             (unbox_base, (0.165, 0.020, 0.125), 0.72),
             (unbox_lid, (0.165, 0.020 + 0.056 * 0.72 + 0.018, 0.125), 0.72),

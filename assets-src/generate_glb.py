@@ -53,6 +53,10 @@ def make_materials() -> Dict[str, PBRMaterial]:
             "gold_glow", base_color=(1.0, 0.86, 0.36, 1.0), metallic=0.85, roughness=0.18,
             emissive=(0.95, 0.72, 0.18), emissive_strength=2.6, clearcoat=0.6,
         ),
+        "star_crown_glow": PBRMaterial(
+            "star_crown_glow", base_color=(1.0, 0.88, 0.38, 1.0), metallic=0.82, roughness=0.14,
+            emissive=(1.0, 0.78, 0.20), emissive_strength=3.6, clearcoat=0.85,
+        ),
         "obsidian": PBRMaterial(
             "obsidian_slate", texture_key="obsidian_slate", texture_size=1024,
             normal_scale=1.0, clearcoat=0.25, clearcoat_roughness=0.24,
@@ -83,6 +87,15 @@ def make_materials() -> Dict[str, PBRMaterial]:
         "snow": PBRMaterial(
             "snow_sparkle", texture_key="snow_sparkle", texture_size=1024,
             normal_scale=1.15, clearcoat=0.22, clearcoat_roughness=0.28,
+        ),
+        "diorama_snow": PBRMaterial(
+            "diorama_snow_ao", texture_key="diorama_snow_ao", texture_size=1024,
+            normal_scale=1.65, clearcoat=0.0,
+        ),
+        "diorama_snow_cap": PBRMaterial(
+            "diorama_snow_cap", base_color=(0.72, 0.79, 0.87, 1.0),
+            texture_key="snow_sparkle", texture_size=512,
+            normal_scale=1.35, clearcoat=0.0,
         ),
         "stone": PBRMaterial(
             "frosted_stone", texture_key="frosted_stone", texture_size=1024,
@@ -203,6 +216,19 @@ def make_materials() -> Dict[str, PBRMaterial]:
             "felt_black", base_color=(0.09, 0.09, 0.12, 1.0), metallic=0.0, roughness=0.86,
             sheen_color=(0.24, 0.24, 0.30),
         ),
+        # V6 Diegetic 3D UI Carrier Matte Screen Backings (zero glare, razor-sharp Compose contrast!)
+        "screen_velvet": PBRMaterial(
+            "screen_espresso_velvet", base_color=(0.102, 0.090, 0.110, 1.0),
+            metallic=0.04, roughness=0.84, sheen_color=(0.22, 0.18, 0.24),
+        ),
+        "plaque_velvet": PBRMaterial(
+            "plaque_emerald_velvet", base_color=(0.078, 0.118, 0.108, 1.0),
+            metallic=0.04, roughness=0.84, sheen_color=(0.15, 0.24, 0.21),
+        ),
+        "scroll_velvet": PBRMaterial(
+            "scroll_burgundy_velvet", base_color=(0.145, 0.076, 0.092, 1.0),
+            metallic=0.04, roughness=0.84, sheen_color=(0.34, 0.16, 0.20),
+        ),
     }
 
 
@@ -298,36 +324,8 @@ def build_gacha_machine(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]
         sectors=40, cap_bottom=True, cap_top=True, uv_scale=(3.0, 1.0),
     )
     m.add_torus(M["snow"], 0.093, 0.0045, pos=(0.0, 0.182, 0.0), major_seg=36, minor_seg=10)
-    # Dark velvet floor plate inside glass dome
+    # Dark velvet floor plate inside glass dome (interior capsules split into dome_capsules_a/b.glb for live tumbling!)
     m.add_cylinder(M["velvet_red"], 0.082, 0.082, 0.006, pos=(0.0, 0.184, 0.0), sectors=32)
-
-    # 16 High-detail glossy pearlescent/metallic mini capsules visible inside crystal dome!
-    cap_specs = [
-        # Bottom ring (8 capsules at y=0.204)
-        ((-0.044, 0.204, 0.020), M["crimson_lacquer"], M["champagne_pearl"]),
-        ((0.044, 0.204, 0.022), M["emerald_gloss"], M["engraved_gold"]),
-        ((0.000, 0.204, -0.046), M["aurora_cyan"], M["gold_glow"]),
-        ((-0.038, 0.204, -0.032), M["aurora_violet"], M["champagne_pearl"]),
-        ((0.038, 0.204, -0.030), M["ice_pearl"], M["crimson_lacquer"]),
-        ((0.002, 0.204, 0.046), M["gold_glow"], M["crimson_lacquer"]),
-        ((-0.018, 0.204, 0.008), M["candy_pink"], M["ice_pearl"]),
-        ((0.020, 0.204, -0.006), M["engraved_gold"], M["emerald_gloss"]),
-        # Middle tier (5 capsules at y=0.236)
-        ((-0.032, 0.236, 0.014), M["aurora_cyan"], M["champagne_pearl"]),
-        ((0.032, 0.236, 0.012), M["ruby_glow"], M["engraved_gold"]),
-        ((0.000, 0.236, -0.032), M["emerald_gloss"], M["gold_glow"]),
-        ((-0.018, 0.236, -0.016), M["champagne_pearl"], M["aurora_violet"]),
-        ((0.018, 0.236, 0.028), M["ice_pearl"], M["engraved_gold"]),
-        # Upper tier (3 capsules at y=0.266)
-        ((-0.016, 0.266, 0.006), M["gold_glow"], M["aurora_cyan"]),
-        ((0.018, 0.266, -0.008), M["crimson_lacquer"], M["engraved_gold"]),
-        ((0.000, 0.284, 0.002), M["aurora_violet"], M["gold_glow"]),
-    ]
-    for (cx, cy, cz), top_m, bot_m in cap_specs:
-        r_c = 0.0185
-        m.add_sphere(top_m, r_c, pos=(cx, cy + 0.0008, cz), rings=9, sectors=16, phi_start=0.0, phi_end=math.pi * 0.5)
-        m.add_sphere(bot_m, r_c, pos=(cx, cy - 0.0008, cz), rings=9, sectors=16, phi_start=math.pi * 0.5, phi_end=math.pi)
-        m.add_torus(M["brass"], r_c * 1.01, 0.0018, pos=(cx, cy, cz), major_seg=18, minor_seg=6)
 
     # 4 delicate arched brushed-brass meridian cage ribs hugging crystal globe
     for i in range(4):
@@ -354,16 +352,69 @@ def build_gacha_machine(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]
         [(0.070, 0.326), (0.062, 0.338), (0.042, 0.348), (0.022, 0.356)],
         sectors=36, cap_bottom=True, cap_top=True,
     )
-    m.add_torus(M["snow"], 0.070, 0.0048, pos=(0.0, 0.328, 0.0), major_seg=32, minor_seg=10)
+    m.add_torus(M["diorama_snow_cap"], 0.070, 0.0048, pos=(0.0, 0.328, 0.0), major_seg=32, minor_seg=10)
     m.add_lathe(
         M["engraved_gold"],
         [(0.020, 0.354), (0.015, 0.362), (0.008, 0.370), (0.011, 0.374)],
         sectors=24, cap_bottom=True, cap_top=True,
     )
-    # Radiant faceted golden star finial + aurora crystal halo
-    m.add_star3d(M["gold_glow"], 0.024, 0.010, 0.009, points=5, pos=(0.0, 0.388, 0.0))
-    m.add_torus(M["aurora_cyan"], 0.026, 0.0018, pos=(0.0, 0.388, 0.0), rot=(0.25, 0.0, 0.20), major_seg=28, minor_seg=8)
+    # Radiant faceted golden star finial + glowing aurora crystal halo (enriched V5 emissive!)
+    m.add_star3d(M["star_crown_glow"], 0.025, 0.0105, 0.0095, points=5, pos=(0.0, 0.388, 0.0))
+    m.add_torus(M["aurora_cyan"], 0.027, 0.0020, pos=(0.0, 0.388, 0.0), rot=(0.25, 0.0, 0.20), major_seg=28, minor_seg=8)
     return m
+
+
+DOME_CENTER_LOCAL = (0.0, 0.246, 0.0)
+
+
+def build_dome_capsules_cluster(
+    name: str,
+    cap_specs: List[Tuple[Tuple[float, float, float], Tuple[float, float, float], PBRMaterial, PBRMaterial]],
+    tex: ProceduralTextureLibrary,
+    M: Dict[str, PBRMaterial],
+) -> PBRMeshBuilder:
+    """
+    Balanced 3D cluster of glossy metallic-pearlescent capsules strictly centered around
+    local origin (0, 0, 0) with max outer radius <= 0.060m so both clusters can counter-tumble
+    360 deg around (0, 0.246, 0) inside gacha_machine.glb's crystal dome with ZERO glass clipping!
+    """
+    m = PBRMeshBuilder(name, tex)
+    r_c = 0.0172
+    for (cx, cy, cz), rot, top_m, bot_m in cap_specs:
+        m.add_sphere(top_m, r_c, pos=(cx, cy, cz), rot=rot, rings=10, sectors=18, phi_start=0.0, phi_end=math.pi * 0.5)
+        m.add_sphere(bot_m, r_c, pos=(cx, cy, cz), rot=rot, rings=10, sectors=18, phi_start=math.pi * 0.5, phi_end=math.pi)
+        m.add_torus(M["brass"], r_c * 1.01, 0.0019, pos=(cx, cy, cz), rot=rot, major_seg=18, minor_seg=6)
+    return m
+
+
+def build_dome_capsules_a(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """Cluster A (8 interleaved metallic-pearlescent capsules, centered at 0,0,0, max R <= 0.059m)."""
+    specs = [
+        ((-0.036, -0.022,  0.014), (0.25, 0.4,  0.15), M["crimson_lacquer"], M["champagne_pearl"]),
+        (( 0.036, -0.020,  0.016), (-0.2, 0.8, -0.30), M["emerald_gloss"],   M["engraved_gold"]),
+        (( 0.000, -0.024, -0.035), (0.35, 1.2,  0.20), M["aurora_cyan"],     M["gold_glow"]),
+        ((-0.026,  0.006, -0.022), (-0.4, 0.3,  0.35), M["aurora_violet"],   M["champagne_pearl"]),
+        (( 0.028,  0.008, -0.018), (0.15, -0.6, 0.40), M["ice_pearl"],       M["crimson_lacquer"]),
+        (( 0.004,  0.004,  0.034), (0.45, 0.2, -0.25), M["gold_glow"],       M["crimson_lacquer"]),
+        ((-0.016,  0.030,  0.010), (-0.3, 0.9,  0.18), M["candy_pink"],      M["ice_pearl"]),
+        (( 0.018, -0.034, -0.010), (0.22, -0.4, -0.15), M["engraved_gold"],  M["emerald_gloss"]),
+    ]
+    return build_dome_capsules_cluster("dome_capsules_a", specs, tex, M)
+
+
+def build_dome_capsules_b(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """Cluster B (8 complementary interleaved metallic-pearlescent capsules, centered at 0,0,0, max R <= 0.059m)."""
+    specs = [
+        ((-0.032, -0.020, -0.024), (-0.3, 0.5, -0.20), M["ruby_glow"],       M["engraved_gold"]),
+        (( 0.032, -0.022, -0.022), (0.30, -0.7, 0.25), M["aurora_cyan"],     M["champagne_pearl"]),
+        ((-0.004, -0.026,  0.034), (-0.25, 1.1, 0.12), M["emerald_gloss"],   M["gold_glow"]),
+        ((-0.028,  0.008,  0.022), (0.40, 0.2, -0.35), M["champagne_pearl"], M["aurora_violet"]),
+        (( 0.028,  0.006,  0.022), (-0.35, -0.5, 0.3), M["ice_pearl"],       M["engraved_gold"]),
+        (( 0.000,  0.002, -0.002), (0.50, 0.6,  0.22), M["gold_glow"],       M["aurora_cyan"]),
+        (( 0.016,  0.030, -0.008), (0.18, -0.9, -0.2), M["crimson_lacquer"], M["engraved_gold"]),
+        ((-0.004,  0.034,  0.004), (-0.2, 0.4,  0.30), M["aurora_violet"],   M["gold_glow"]),
+    ]
+    return build_dome_capsules_cluster("dome_capsules_b", specs, tex, M)
 
 
 def build_gacha_knob(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
@@ -428,7 +479,8 @@ def build_eco_diorama_base(tex: ProceduralTextureLibrary, M: Dict[str, PBRMateri
             rim_tuck = 1.0 - max(0.0, (rf - 0.90) / 0.10) * 0.65
             cy = 0.019 + max(0.0, drift) * rim_tuck
             verts.append((cx, cy, cz))
-            uvs.append(((cx / (2 * r_max) + 0.5) * 2.5, (cz / (2 * r_max) + 0.5) * 2.5))
+            # Exact 1:1 planar UV [0..1] matching baked contact AO footprints in diorama_snow_ao!
+            uvs.append((cx / (2.0 * r_max) + 0.5, cz / (2.0 * r_max) + 0.5))
 
     v_arr = np.array(verts, dtype=np.float32)
     stride = secs + 1
@@ -450,7 +502,7 @@ def build_eco_diorama_base(tex: ProceduralTextureLibrary, M: Dict[str, PBRMateri
     np.add.at(n_arr, f_arr[:, 1], fn)
     np.add.at(n_arr, f_arr[:, 2], fn)
     n_arr /= np.maximum(np.linalg.norm(n_arr, axis=1, keepdims=True), 1e-8)
-    m._emit(M["snow"], v_arr, n_arr, np.array(uvs, dtype=np.float32), f_arr)
+    m._emit(M["diorama_snow"], v_arr, n_arr, np.array(uvs, dtype=np.float32), f_arr)
 
     # Central flat recessed machine plinth (top flush at y = 0.022)
     m.add_cylinder(M["obsidian"], 0.130, 0.128, 0.006, pos=(0.0, 0.019, 0.0), sectors=40, uv_scale=(2.0, 2.0))
@@ -469,7 +521,7 @@ def build_eco_diorama_base(tex: ProceduralTextureLibrary, M: Dict[str, PBRMateri
     for bpos, bsc, brot in boulders:
         m.add_sphere(M["stone"], 1.0, pos=bpos, rot=brot, scale=bsc, rings=10, sectors=14)
         # Small snow cap perched on upper side of rock
-        m.add_sphere(M["snow"], 1.0, pos=(bpos[0], bpos[1] + bsc[1] * 0.55, bpos[2]), scale=(bsc[0] * 0.78, bsc[1] * 0.38, bsc[2] * 0.78), rings=7, sectors=12)
+        m.add_sphere(M["diorama_snow_cap"], 1.0, pos=(bpos[0], bpos[1] + bsc[1] * 0.55, bpos[2]), scale=(bsc[0] * 0.78, bsc[1] * 0.38, bsc[2] * 0.78), rings=7, sectors=12)
 
     # 4 Realistic Layered Frosted Pine Trees (botanical pine_frond_mask!) framing the backdrop
     pine_specs = [
@@ -486,7 +538,7 @@ def build_eco_diorama_base(tex: ProceduralTextureLibrary, M: Dict[str, PBRMateri
                 m.add_sphere(M["fairy_warm"], 0.0026, pos=tips[idx_t], rings=5, sectors=8)
 
     # Warm Glowing Wrought-Iron Victorian Snow Lantern (front-left scenic focal point!)
-    lantern_bulb = m.add_victorian_lantern(M["iron"], M["lantern_amber"], M["snow"], pos=(-0.176, 0.022, 0.098), scale=1.08)
+    lantern_bulb = m.add_victorian_lantern(M["iron"], M["lantern_amber"], M["diorama_snow_cap"], pos=(-0.176, 0.022, 0.098), scale=1.08)
 
     # Carved Wooden Post-and-Rail Snow Fence curving along front-right edge
     fence_angles = [math.radians(a) for a in (-8.0, 12.0, 32.0, 52.0)]
@@ -497,7 +549,7 @@ def build_eco_diorama_base(tex: ProceduralTextureLibrary, M: Dict[str, PBRMateri
         fy = 0.020
         posts.append((fx, fy, fz))
         m.add_cylinder(M["walnut"], 0.0055, 0.0048, 0.042, pos=(fx, fy + 0.021, fz), sectors=8)
-        m.add_sphere(M["snow"], 0.0062, pos=(fx, fy + 0.042, fz), scale=(1.0, 0.55, 1.0), rings=6, sectors=10)
+        m.add_sphere(M["diorama_snow_cap"], 0.0062, pos=(fx, fy + 0.042, fz), scale=(1.0, 0.55, 1.0), rings=6, sectors=10)
     for i in range(len(posts) - 1):
         pA, pB = posts[i], posts[i + 1]
         for rail_h in (0.015, 0.030):
@@ -1087,6 +1139,407 @@ def build_display_pedestal(tex: ProceduralTextureLibrary, M: Dict[str, PBRMateri
 
 
 # ---------------------------------------------------------------------------
+# 6. V6 Diegetic 3D Christmas UI Carriers (Walnut, Brushed Brass & Holly!)
+# ---------------------------------------------------------------------------
+
+def _add_holly_sprig(m: PBRMeshBuilder, M: Dict[str, PBRMaterial], pos: Tuple[float, float, float], scale: float = 1.0) -> None:
+    """3D sculpted frosted holly leaves + 3 glossy red berries + tiny golden bell."""
+    px, py, pz = pos
+    s = scale
+    # 3 fanned sculpted glossy holly leaves (angled cleanly outward on bezel corner)
+    leaf_specs = [
+        ((-0.016 * s,  0.008 * s, 0.0), (0.15, -0.20,  0.55)),
+        (( 0.018 * s,  0.010 * s, 0.0), (0.12,  0.22, -0.35)),
+        ((-0.006 * s, -0.014 * s, 0.0), (0.18, -0.10,  1.25)),
+    ]
+    for (lx, ly, lz), lrot in leaf_specs:
+        m.add_sphere(M["emerald_gloss"], 0.012 * s, pos=(px + lx, py + ly, pz + lz), rot=lrot, scale=(1.55, 0.58, 0.24), rings=8, sectors=12)
+        m.add_cylinder(M["engraved_gold"], 0.0009 * s, 0.0007 * s, 0.022 * s, pos=(px + lx, py + ly, pz + lz + 0.002 * s), rot=(0.0, 0.0, lrot[2] + math.pi * 0.5), sectors=6)
+    # 3 glossy crimson holly berries clustered at center
+    for bx, by, bz in ((0.0, 0.002 * s, 0.004 * s), (-0.0055 * s, -0.003 * s, 0.0035 * s), (0.0055 * s, -0.003 * s, 0.0035 * s)):
+        m.add_sphere(M["ruby_glow"], 0.0046 * s, pos=(px + bx, py + by, pz + bz), rings=8, sectors=12)
+    # Tiny golden jingle bell tucked neatly below berries
+    m.add_sphere(M["gold_glow"], 0.0062 * s, pos=(px + 0.004 * s, py - 0.013 * s, pz + 0.002 * s), rings=8, sectors=12)
+    m.add_torus(M["brass"], 0.0062 * s, 0.0012 * s, pos=(px + 0.004 * s, py - 0.013 * s, pz + 0.002 * s), rot=(math.pi * 0.5, 0.0, 0.0), major_seg=14, minor_seg=6)
+
+
+def build_holiday_control_pad(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """
+    V6 3D Christmas Walnut & Brass Control Pad (for bottom 5-button bar).
+    - Centered at (0, 0, 0), front screen facing +Z
+    - Total outer frame: 0.560m W x 0.145m H x 0.026m D (z = -0.013 .. +0.013)
+    - Recessed matte dark-espresso velvet screen plane at EXACT z = +0.0080m
+    - Clean unobstructed inner screen opening: 0.490m W x 0.095m H (x in [-0.245, +0.245], y in [-0.0475, +0.0475])
+    """
+    m = PBRMeshBuilder("holiday_control_pad", tex)
+    W, H, D = 0.560, 0.145, 0.026
+    SW, SH = 0.490, 0.095
+
+    # Main beveled dark-walnut tablet backing chassis (z = -0.013 .. +0.007)
+    m.add_beveled_box(M["walnut"], (W, H, 0.020), bevel=0.0045, pos=(0.0, 0.0, -0.003), uv_tile=2.2)
+
+    # Flat matte recessed espresso-velvet screen panel (front surface at EXACT z = +0.0080m!)
+    m.add_box(M["screen_velvet"], (SW + 0.004, SH + 0.004, 0.002), pos=(0.0, 0.0, 0.0070))
+
+    # 4-sided raised dark-walnut bezel frame creating a real 5mm recessed pocket (z = +0.007 .. +0.013)
+    bez_h = (H - SH) * 0.5  # 0.025m top & bottom bezel height
+    bez_w = (W - SW) * 0.5  # 0.035m left & right bezel width
+    m.add_beveled_box(M["walnut"], (W, bez_h, 0.009), bevel=0.0025, pos=(0.0,  (SH + bez_h) * 0.5, 0.0085), uv_tile=2.0)
+    m.add_beveled_box(M["walnut"], (W, bez_h, 0.009), bevel=0.0025, pos=(0.0, -(SH + bez_h) * 0.5, 0.0085), uv_tile=2.0)
+    m.add_beveled_box(M["walnut"], (bez_w, H, 0.009), bevel=0.0025, pos=( (SW + bez_w) * 0.5, 0.0, 0.0085), uv_tile=1.5)
+    m.add_beveled_box(M["walnut"], (bez_w, H, 0.009), bevel=0.0025, pos=(-(SW + bez_w) * 0.5, 0.0, 0.0085), uv_tile=1.5)
+
+    # Delicate brushed-brass inner bevel trim framing the exact 0.490m x 0.095m screen opening
+    t_in = 0.0032
+    m.add_beveled_box(M["brass"], (SW + t_in * 2, t_in, 0.0055), bevel=0.0008, pos=(0.0,  SH * 0.5 + t_in * 0.5, 0.0108))
+    m.add_beveled_box(M["brass"], (SW + t_in * 2, t_in, 0.0055), bevel=0.0008, pos=(0.0, -SH * 0.5 - t_in * 0.5, 0.0108))
+    m.add_beveled_box(M["brass"], (t_in, SH + t_in * 2, 0.0055), bevel=0.0008, pos=( SW * 0.5 + t_in * 0.5, 0.0, 0.0108))
+    m.add_beveled_box(M["brass"], (t_in, SH + t_in * 2, 0.0055), bevel=0.0008, pos=(-SW * 0.5 - t_in * 0.5, 0.0, 0.0108))
+
+    # Brushed-brass outer rim molding rails hugging top/bottom/side edges
+    m.add_beveled_box(M["brass"], (W + 0.004, 0.0055, 0.014), bevel=0.0015, pos=(0.0,  H * 0.5, 0.001))
+    m.add_beveled_box(M["brass"], (W + 0.004, 0.0055, 0.014), bevel=0.0015, pos=(0.0, -H * 0.5, 0.001))
+    m.add_beveled_box(M["brass"], (0.0055, H + 0.004, 0.014), bevel=0.0015, pos=( W * 0.5, 0.0, 0.001))
+    m.add_beveled_box(M["brass"], (0.0055, H + 0.004, 0.014), bevel=0.0015, pos=(-W * 0.5, 0.0, 0.001))
+
+    # 4 Ornate Riveted Brushed-Brass Corner Brackets (strictly outside inner screen!)
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            cx, cy = sx * (W * 0.5 - 0.014), sy * (H * 0.5 - 0.010)
+            m.add_beveled_box(M["engraved_gold"], (0.032, 0.022, 0.012), bevel=0.0022, pos=(cx, cy, 0.0082))
+            m.add_sphere(M["gold_glow"], 0.0028, pos=(cx - sx * 0.006, cy, 0.0145), rings=6, sectors=10)
+            m.add_sphere(M["gold_glow"], 0.0028, pos=(cx + sx * 0.007, cy - sy * 0.003, 0.0145), rings=6, sectors=10)
+
+    # Subtle twin rear brushed-brass easel kickstands (weighted tabletop console silhouette!)
+    for sx in (-0.165, 0.165):
+        m.add_beveled_box(M["brass"], (0.020, 0.016, 0.008), bevel=0.002, pos=(sx, 0.012, -0.015))
+        m.add_tube_path(M["brass"], [(sx, 0.010, -0.016), (sx, -0.028, -0.036), (sx, -0.068, -0.044)], 0.0045, sectors=10)
+        m.add_cylinder(M["walnut"], 0.008, 0.007, 0.006, pos=(sx, -0.070, -0.044), sectors=12)
+
+    # Subtle centered brass decorative emblem pin on top & bottom bezel center
+    m.add_star3d(M["gold_glow"], 0.0085, 0.0038, 0.0035, points=5, pos=(0.0, H * 0.5 - 0.011, 0.0142))
+    m.add_beveled_box(M["engraved_gold"], (0.072, 0.0055, 0.004), bevel=0.001, pos=(0.0, -H * 0.5 + 0.011, 0.0138))
+
+    # Charming 3D Sculpted Holly Sprig + 3 Glossy Red Berries + Tiny Golden Bell on TOP-LEFT corner bezel!
+    # Placed at (-0.264, +0.064, +0.014) -> strictly clear of inner screen [-0.245..+0.245, -0.0475..+0.0475]!
+    _add_holly_sprig(m, M, pos=(-0.264, 0.064, 0.0145), scale=0.92)
+    return m
+
+
+def build_cabinet_crest_plaque(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """
+    V6 3D Museum Walnut & Brass Cabinet Crest Plaque (bolted physically onto display_cabinet.glb cornice!).
+    - Centered at (0, 0, 0), front recessed face at +Z
+    - Total outer frame: 0.500m W x 0.165m H x 0.028m D (z = -0.014 .. +0.014)
+    - Recessed deep emerald-slate velvet screen plane at EXACT z = +0.0080m
+    - Clean unobstructed inner display area: 0.440m W x 0.115m H (x in [-0.220, +0.220], y in [-0.0575, +0.0575])
+    - Two carved walnut & brass mounting feet descend from y = -0.0825m down to EXACT y = -0.1050m!
+      (Mount plaque at y = 0.909 + 0.105 = 1.014m on display_cabinet.glb -> ZERO floating gap!)
+    """
+    m = PBRMeshBuilder("cabinet_crest_plaque", tex)
+    W, H, D = 0.500, 0.165, 0.028
+    SW, SH = 0.440, 0.115
+
+    # Solid beveled dark-walnut plaque backing (z = -0.014 .. +0.007)
+    m.add_beveled_box(M["walnut"], (W, H, 0.021), bevel=0.0045, pos=(0.0, 0.0, -0.0035), uv_tile=2.0)
+
+    # Flat recessed deep emerald-slate velvet display face (front plane at EXACT z = +0.0080m!)
+    m.add_box(M["plaque_velvet"], (SW + 0.004, SH + 0.004, 0.002), pos=(0.0, 0.0, 0.0070))
+
+    # 4-sided raised walnut bezel frame (z = +0.007 .. +0.014)
+    bez_h = (H - SH) * 0.5  # 0.025m
+    bez_w = (W - SW) * 0.5  # 0.030m
+    m.add_beveled_box(M["walnut"], (W, bez_h, 0.010), bevel=0.0025, pos=(0.0,  (SH + bez_h) * 0.5, 0.0090), uv_tile=2.0)
+    m.add_beveled_box(M["walnut"], (W, bez_h, 0.010), bevel=0.0025, pos=(0.0, -(SH + bez_h) * 0.5, 0.0090), uv_tile=2.0)
+    m.add_beveled_box(M["walnut"], (bez_w, H, 0.010), bevel=0.0025, pos=( (SW + bez_w) * 0.5, 0.0, 0.0090), uv_tile=1.5)
+    m.add_beveled_box(M["walnut"], (bez_w, H, 0.010), bevel=0.0025, pos=(-(SW + bez_w) * 0.5, 0.0, 0.0090), uv_tile=1.5)
+
+    # Brushed-brass inner fillet framing 0.440m x 0.115m + outer cornice trim
+    t_in = 0.0035
+    m.add_beveled_box(M["engraved_gold"], (SW + t_in * 2, t_in, 0.006), bevel=0.0009, pos=(0.0,  SH * 0.5 + t_in * 0.5, 0.0115))
+    m.add_beveled_box(M["engraved_gold"], (SW + t_in * 2, t_in, 0.006), bevel=0.0009, pos=(0.0, -SH * 0.5 - t_in * 0.5, 0.0115))
+    m.add_beveled_box(M["engraved_gold"], (t_in, SH + t_in * 2, 0.006), bevel=0.0009, pos=( SW * 0.5 + t_in * 0.5, 0.0, 0.0115))
+    m.add_beveled_box(M["engraved_gold"], (t_in, SH + t_in * 2, 0.006), bevel=0.0009, pos=(-SW * 0.5 - t_in * 0.5, 0.0, 0.0115))
+    m.add_beveled_box(M["brass"], (W + 0.012, 0.008, D + 0.004), bevel=0.002, pos=(0.0,  H * 0.5 + 0.002, 0.0))
+    m.add_beveled_box(M["brass"], (W + 0.012, 0.008, D + 0.004), bevel=0.002, pos=(0.0, -H * 0.5 - 0.002, 0.0))
+
+    # 4 Brass corner rosettes
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            m.add_beveled_box(M["engraved_gold"], (0.026, 0.022, 0.012), bevel=0.002, pos=(sx * (W * 0.5 - 0.012), sy * (H * 0.5 - 0.010), 0.009))
+            m.add_sphere(M["gold_glow"], 0.0030, pos=(sx * (W * 0.5 - 0.012), sy * (H * 0.5 - 0.010), 0.0155), rings=6, sectors=10)
+
+    # Ornate Carved Brass Crown Arch Scrollwork + Golden Star Finial strictly ABOVE top bezel (y = +0.076 .. +0.126, zero screen overlap!)
+    m.add_torus(M["engraved_gold"], 0.068, 0.0052, pos=(0.0, H * 0.5 - 0.004, 0.004), rot=(-math.pi * 0.5, 0.0, 0.0), scale=(1.65, 0.42, 1.0), major_seg=28, minor_seg=10, arc=math.pi)
+    m.add_cylinder(M["brass"], 0.010, 0.006, 0.016, pos=(0.0, H * 0.5 + 0.012, 0.004), sectors=14)
+    m.add_star3d(M["star_crown_glow"], 0.017, 0.0072, 0.0065, points=5, pos=(0.0, H * 0.5 + 0.028, 0.006))
+    # Flanking tiny golden holly leaves hugging top arch
+    for sx in (-1.0, 1.0):
+        m.add_sphere(M["emerald_gloss"], 0.011, pos=(sx * 0.042, H * 0.5 + 0.012, 0.008), rot=(0.0, 0.0, sx * -0.32), scale=(1.7, 0.55, 0.30), rings=7, sectors=12)
+        m.add_sphere(M["ruby_glow"], 0.0042, pos=(sx * 0.025, H * 0.5 + 0.011, 0.011), rings=7, sectors=10)
+
+    # TWO STURDY CARVED WALNUT & BRASS MOUNTING FEET (y = -0.0825 down to EXACT y = -0.1050m!)
+    # Spaced at x = ±0.175m so they cleanly straddle display_cabinet's central crest medallion & bolt flush onto top cornice!
+    for sx in (-0.175, 0.175):
+        m.add_beveled_box(M["walnut"], (0.048, 0.018, 0.040), bevel=0.003, pos=(sx, -0.0915, 0.0))
+        m.add_beveled_box(M["brass"],  (0.058, 0.007, 0.048), bevel=0.002, pos=(sx, -0.1015, 0.0))
+        for rx in (-0.020, 0.020):
+            m.add_sphere(M["engraved_gold"], 0.0028, pos=(sx + rx, -0.098, 0.021), rings=6, sectors=8)
+    return m
+
+
+def build_fortune_scroll_frame(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """
+    V6 3D Gilded Holiday Scroll / Collector Reveal Frame (for unbox fortune banner).
+    - Centered at (0, 0, 0), front parchment screen facing +Z
+    - Total outer physical dimensions: 0.560m W x 0.160m H x 0.024m D (z = -0.012 .. +0.012)
+    - Flat recessed dark-burgundy/walnut velvet parchment screen at EXACT z = +0.0080m
+    - Clean unobstructed inner display area: 0.480m W x 0.115m H (x in [-0.240, +0.240], y in [-0.0575, +0.0575])
+    - Turned walnut & brushed-brass scroll rollers capping left & right edges at x = ±0.265m + miniature crimson silk bow on top!
+    """
+    m = PBRMeshBuilder("fortune_scroll_frame", tex)
+    W, H, D = 0.560, 0.160, 0.024
+    SW, SH = 0.480, 0.115
+
+    # Beveled dark-walnut scroll body backing between the two rollers (width 0.516m, z = -0.010 .. +0.007)
+    m.add_beveled_box(M["walnut"], (0.516, H - 0.008, 0.017), bevel=0.0035, pos=(0.0, 0.0, -0.0015), uv_tile=2.0)
+
+    # Flat recessed dark-burgundy parchment velvet screen (front surface at EXACT z = +0.0080m!)
+    m.add_box(M["scroll_velvet"], (SW + 0.006, SH + 0.004, 0.002), pos=(0.0, 0.0, 0.0070))
+
+    # Top & bottom gilded walnut + brushed-brass scroll rails (inner clear edge at y = ±0.0575m)
+    rail_h = (H - SH) * 0.5  # 0.0225m
+    m.add_beveled_box(M["walnut"], (0.514, rail_h, 0.009), bevel=0.0025, pos=(0.0,  (SH + rail_h) * 0.5, 0.0075), uv_tile=2.0)
+    m.add_beveled_box(M["walnut"], (0.514, rail_h, 0.009), bevel=0.0025, pos=(0.0, -(SH + rail_h) * 0.5, 0.0075), uv_tile=2.0)
+    # Brushed-gold inner scroll fillet + outer gilded molding lips
+    t_in = 0.0032
+    m.add_beveled_box(M["engraved_gold"], (SW + 0.008, t_in, 0.0055), bevel=0.0008, pos=(0.0,  SH * 0.5 + t_in * 0.5, 0.0102))
+    m.add_beveled_box(M["engraved_gold"], (SW + 0.008, t_in, 0.0055), bevel=0.0008, pos=(0.0, -SH * 0.5 - t_in * 0.5, 0.0102))
+    m.add_beveled_box(M["brass"], (0.518, 0.005, 0.012), bevel=0.0014, pos=(0.0,  H * 0.5 - 0.002, 0.004))
+    m.add_beveled_box(M["brass"], (0.518, 0.005, 0.012), bevel=0.0014, pos=(0.0, -H * 0.5 + 0.002, 0.004))
+
+    # Ornate Turned-Walnut & Brushed-Brass Scroll Rollers capping Left & Right edges (x = ±0.265m, r = 0.012m -> outer W = 0.554..0.560m!)
+    for sx in (-1.0, 1.0):
+        rx = sx * 0.265
+        m.add_cylinder(M["walnut"], 0.0118, 0.0118, H - 0.008, pos=(rx, 0.0, 0.001), sectors=24, uv_scale=(1.5, 2.0))
+        # Decorative brass bands wrapping each roller
+        for by in (-0.068, -0.044, 0.044, 0.068):
+            m.add_torus(M["engraved_gold"], 0.0122, 0.0022, pos=(rx, by, 0.001), major_seg=22, minor_seg=8)
+        # Turned brass scroll endcap finials at top & bottom of each roller
+        for sy in (-1.0, 1.0):
+            m.add_lathe(
+                M["engraved_gold"],
+                [(0.0125, 0.000), (0.0145, 0.005), (0.009, 0.011), (0.011, 0.017), (0.004, 0.022), (0.001, 0.025)],
+                pos=(rx, sy * (H * 0.5 - 0.006), 0.001),
+                rot=(0.0, 0.0, 0.0 if sy > 0 else math.pi),
+                sectors=20, cap_bottom=True, cap_top=True,
+            )
+
+    # Charming miniature crimson silk ribbon bow + golden jewel knot centered cleanly on TOP scroll rail!
+    # Placed at (0.0, +0.080, +0.009) -> strictly clear of inner screen [-0.240..+0.240, -0.0575..+0.0575]!
+    m.add_ribbon_bow(M["ribbon_red"], M["gold_glow"], pos=(0.0, H * 0.5 - 0.001, 0.008), scale=0.82, loops=6)
+    return m
+
+
+# ---------------------------------------------------------------------------
+# 7. V7 Grand Christmas Finale & Hidden SP Assets (VRAM-Safe!)
+# ---------------------------------------------------------------------------
+
+def _add_leaping_reindeer(
+    m: PBRMeshBuilder,
+    M: Dict[str, PBRMaterial],
+    pos: Tuple[float, float, float],
+    pitch_rad: float,
+    is_rudolph: bool,
+    scale: float = 1.0,
+) -> Tuple[float, float, float]:
+    """
+    Build a dynamic mid-air leaping reindeer facing +Z with glowing golden antlers!
+    Returns harness collar attachment local position for golden reins.
+    """
+    from pbr_engine import _euler_matrix
+    px, py, pz = pos
+    R = _euler_matrix((pitch_rad, 0.0, 0.0))
+    s = scale
+
+    def tp(lx: float, ly: float, lz: float) -> Tuple[float, float, float]:
+        v = R @ np.array([lx * s, ly * s, lz * s], dtype=np.float32)
+        return (px + float(v[0]), py + float(v[1]), pz + float(v[2]))
+
+    # Sculpted muscular torso & fluffy snow tail
+    m.add_sphere(M["fur"], 0.025 * s, pos=tp(0.0, 0.0, 0.0), rot=(pitch_rad, 0.0, 0.0), scale=(0.82, 0.86, 1.55), rings=10, sectors=16)
+    m.add_sphere(M["diorama_snow_cap"], 0.0085 * s, pos=tp(0.0, 0.008, -0.040), rings=6, sectors=10)
+
+    # Dynamic mid-air galloping legs: forelegs tucked forward, hindlegs kicked back!
+    for sx in (-0.013, 0.013):
+        # Front leaping leg
+        f_pts = [tp(sx, -0.010, 0.024), tp(sx, -0.026, 0.044), tp(sx, -0.040, 0.036)]
+        m.add_tube_path(M["fur"], f_pts, [0.0055 * s, 0.0044 * s, 0.0036 * s], sectors=8)
+        m.add_sphere(M["coal"], 0.0042 * s, pos=f_pts[-1], rings=6, sectors=8)
+        # Rear kicking leg
+        b_pts = [tp(sx, -0.008, -0.024), tp(sx, -0.024, -0.046), tp(sx, -0.034, -0.064)]
+        m.add_tube_path(M["fur"], b_pts, [0.0058 * s, 0.0045 * s, 0.0036 * s], sectors=8)
+        m.add_sphere(M["coal"], 0.0042 * s, pos=b_pts[-1], rings=6, sectors=8)
+
+    # Festive harness collar & golden jingle bell
+    collar_p = tp(0.0, 0.014, 0.028)
+    m.add_torus(M["crimson_lacquer"] if is_rudolph else M["emerald_gloss"], 0.018 * s, 0.0052 * s, pos=collar_p, rot=(pitch_rad + 0.55, 0.0, 0.0), major_seg=18, minor_seg=8)
+    m.add_sphere(M["star_crown_glow"], 0.0072 * s, pos=tp(0.0, 0.004, 0.044), rings=8, sectors=10)
+
+    # Proud arched neck, head, warm muzzle & Rudolph's glowing ruby nose!
+    neck_pts = [tp(0.0, 0.010, 0.024), tp(0.0, 0.032, 0.038), tp(0.0, 0.048, 0.046)]
+    m.add_tube_path(M["fur"], neck_pts, [0.0135 * s, 0.0115 * s, 0.010 * s], sectors=10)
+    m.add_sphere(M["fur"], 0.0175 * s, pos=tp(0.0, 0.052, 0.052), rot=(pitch_rad, 0.0, 0.0), scale=(0.90, 0.90, 1.25), rings=10, sectors=16)
+    m.add_sphere(M["tan"], 0.0115 * s, pos=tp(0.0, 0.047, 0.070), scale=(1.02, 0.84, 0.92), rings=8, sectors=12)
+    if is_rudolph:
+        m.add_sphere(M["ruby_glow"], 0.0072 * s, pos=tp(0.0, 0.050, 0.081), rings=8, sectors=12)
+    else:
+        m.add_sphere(M["coal"], 0.0048 * s, pos=tp(0.0, 0.050, 0.080), rings=6, sectors=10)
+
+    # Ears & bright eyes
+    for sx in (-1.0, 1.0):
+        m.add_sphere(M["coal"], 0.0028 * s, pos=tp(sx * 0.009, 0.057, 0.064), rings=6, sectors=8)
+        m.add_sphere(M["fur"], 0.0075 * s, pos=tp(sx * 0.017, 0.060, 0.046), rot=(0.0, 0.0, sx * -0.45), scale=(1.45, 0.55, 0.60), rings=6, sectors=8)
+
+    # Radiant Glowing Branching Golden Antlers (high readability from below!)
+    for side in (-1.0, 1.0):
+        ant = [tp(side * 0.008, 0.065, 0.048), tp(side * 0.018, 0.082, 0.044), tp(side * 0.028, 0.098, 0.038), tp(side * 0.032, 0.112, 0.034)]
+        m.add_tube_path(M["star_crown_glow"], ant, [0.0032 * s, 0.0028 * s, 0.0022 * s, 0.0012 * s], sectors=8)
+        m.add_tube_path(M["gold_glow"], [ant[1], tp(side * 0.011, 0.096, 0.056)], [0.0024 * s, 0.0010 * s], sectors=6)
+        m.add_tube_path(M["gold_glow"], [ant[2], tp(side * 0.038, 0.104, 0.050)], [0.0022 * s, 0.0010 * s], sectors=6)
+
+    return collar_p
+
+
+def build_flying_santa_sleigh(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """
+    V7 GRAND FINALE HERO: Magical Santa Claus riding an ornate crimson-and-gold sleigh
+    pulled by TWO leaping glowing-antler reindeer!
+    - Facing strictly +Z, centered at (0, 0, 0) at sleigh center
+    - Total length ~0.68m (z = -0.20 .. +0.47), strong glowing underside readability for y ≈ 2.0m ceiling flight!
+    - Tail magic-dust particle trail anchor: (0.0, -0.015, -0.200)
+    """
+    m = PBRMeshBuilder("flying_santa_sleigh", tex)
+
+    # 1. Sweeping Baroque S-Curved Brushed-Gold Runners (bright & visible from below!)
+    for side in (-1.0, 1.0):
+        rx = side * 0.066
+        runner_pts = [
+            (rx, -0.048, -0.170), (rx, -0.052, -0.075), (rx, -0.052, 0.055),
+            (rx, -0.038,  0.118), (rx,  0.004,  0.148), (rx,  0.024, 0.132),
+            (rx,  0.016,  0.114),
+        ]
+        m.add_tube_path(M["engraved_gold"], runner_pts, 0.0072, sectors=10)
+        # Subtle glowing gold underside runner edge so ceiling silhouette pops dramatically!
+        m.add_tube_path(M["star_crown_glow"], [(rx, -0.056, -0.150), (rx, -0.056, 0.060)], 0.0032, sectors=6)
+        for sz in (-0.110, -0.010, 0.068):
+            m.add_cylinder(M["brass"], 0.0048, 0.0052, 0.044, pos=(rx, -0.028, sz), sectors=8)
+
+    # 2. Ornate Beveled Crimson-Lacquer & Engraved-Gold Sleigh Hull (centered around 0,0,0)
+    m.add_beveled_box(M["crimson_lacquer"], (0.128, 0.022, 0.215), bevel=0.005, pos=(0.0, -0.008, -0.025))
+    m.add_beveled_box(M["engraved_gold"],   (0.136, 0.007, 0.222), bevel=0.002, pos=(0.0, -0.018, -0.025))  # gilded belly trim!
+    for side in (-1.0, 1.0):
+        m.add_beveled_box(M["crimson_lacquer"], (0.016, 0.056, 0.205), bevel=0.004, pos=(side * 0.064, 0.022, -0.025), rot=(0.0, 0.0, -side * 0.18))
+        m.add_beveled_box(M["engraved_gold"],   (0.019, 0.010, 0.214), bevel=0.002, pos=(side * 0.069, 0.050, -0.025), rot=(0.0, 0.0, -side * 0.18))
+    # Curved prow dashboard + golden crest star + high scrolled backrest
+    m.add_beveled_box(M["crimson_lacquer"], (0.132, 0.064, 0.018), bevel=0.004, pos=(0.0, 0.026, 0.088), rot=(0.48, 0.0, 0.0))
+    m.add_cylinder(M["engraved_gold"], 0.009, 0.009, 0.142, pos=(0.0, 0.056, 0.104), rot=(0.0, 0.0, math.pi * 0.5), sectors=12)
+    m.add_star3d(M["star_crown_glow"], 0.026, 0.011, 0.009, points=5, pos=(0.0, 0.032, 0.106), rot=(0.48, 0.0, 0.0))
+    m.add_beveled_box(M["crimson_lacquer"], (0.134, 0.088, 0.018), bevel=0.004, pos=(0.0, 0.044, -0.138), rot=(-0.28, 0.0, 0.0))
+    m.add_torus(M["star_crown_glow"], 0.064, 0.007, pos=(0.0, 0.080, -0.150), rot=(-math.pi * 0.5 - 0.24, 0.0, 0.0), major_seg=20, minor_seg=8, arc=math.pi)
+
+    # Twin Warm Glowing Brass Bow Lanterns (highly visible from below!)
+    for side in (-1.0, 1.0):
+        lx, ly, lz = side * 0.076, 0.038, 0.108
+        m.add_cylinder(M["brass"], 0.010, 0.013, 0.006, pos=(lx, ly - 0.013, lz), sectors=8)
+        m.add_sphere(M["lantern_amber"], 0.0145, pos=(lx, ly, lz), rings=8, sectors=12)
+        m.add_cylinder(M["brass"], 0.014, 0.004, 0.010, pos=(lx, ly + 0.014, lz), sectors=8)
+
+    # 3. Overflowing Woven Burlap Gift Sack + Festive Presents in Back (z = -0.095)
+    m.add_sphere(M["burlap"], 0.056, pos=(0.0, 0.056, -0.086), scale=(1.12, 0.96, 0.92), rings=10, sectors=16)
+    m.add_torus(M["ribbon_red"], 0.024, 0.0045, pos=(0.0, 0.104, -0.090), major_seg=14, minor_seg=6)
+    m.add_beveled_box(M["emerald_gloss"],  (0.030, 0.030, 0.030), bevel=0.003, pos=(-0.032, 0.092, -0.064), rot=(0.2, 0.4, 0.1))
+    m.add_beveled_box(M["star_crown_glow"], (0.026, 0.026, 0.026), bevel=0.003, pos=( 0.034, 0.090, -0.066), rot=(-0.15, -0.3, 0.2))
+    m.add_beveled_box(M["aurora_cyan"],    (0.024, 0.028, 0.024), bevel=0.003, pos=( 0.004, 0.104, -0.072), rot=(0.1, 0.5, -0.1))
+
+    # 4. Jolly Waving Santa Claus Seated in Sleigh (z = +0.008)!
+    # Red velvet torso + white fur coat hem + black belt & golden buckle
+    m.add_sphere(M["velvet_red"], 0.044, pos=(0.0, 0.056, 0.006), scale=(1.05, 1.15, 0.92), rings=10, sectors=16)
+    m.add_torus(M["diorama_snow_cap"], 0.036, 0.009, pos=(0.0, 0.096, 0.008), major_seg=16, minor_seg=8)
+    m.add_cylinder(M["coal"], 0.045, 0.045, 0.011, pos=(0.0, 0.048, 0.006), sectors=16)
+    m.add_beveled_box(M["star_crown_glow"], (0.018, 0.016, 0.008), bevel=0.002, pos=(0.0, 0.048, 0.048))
+    # Santa head, rosy cheeks, fluffy white beard & tilted red velvet hat!
+    m.add_sphere(M["skin"], 0.027, pos=(0.0, 0.122, 0.012), rings=10, sectors=16)
+    m.add_sphere(M["diorama_snow_cap"], 0.028, pos=(0.0, 0.104, 0.024), scale=(1.05, 1.05, 0.78), rings=9, sectors=14)
+    for sx in (-1.0, 1.0):
+        m.add_sphere(M["coal"], 0.0034, pos=(sx * 0.009, 0.127, 0.036), rings=6, sectors=8)
+        m.add_sphere(M["candy_pink"], 0.0052, pos=(sx * 0.014, 0.121, 0.033), rings=6, sectors=8)
+    m.add_torus(M["diorama_snow_cap"], 0.025, 0.0075, pos=(0.0, 0.142, 0.010), rot=(-0.15, 0.0, -0.18), major_seg=18, minor_seg=8)
+    hat_pts = [(0.0, 0.145, 0.008), (0.008, 0.168, -0.002), (0.022, 0.180, -0.016), (0.034, 0.172, -0.026)]
+    m.add_tube_path(M["velvet_red"], hat_pts, [0.024, 0.016, 0.008, 0.003], sectors=10)
+    m.add_sphere(M["diorama_snow_cap"], 0.0095, pos=(0.036, 0.170, -0.028), rings=7, sectors=10)
+    # Left arm holding reins + Right arm waving joyfully overhead!
+    m.add_tube_path(M["velvet_red"], [(-0.036, 0.082, 0.006), (-0.048, 0.068, 0.036), (-0.034, 0.062, 0.056)], [0.013, 0.011, 0.009], sectors=8)
+    m.add_sphere(M["diorama_snow_cap"], 0.0105, pos=(-0.034, 0.062, 0.058), rings=6, sectors=8)
+    m.add_tube_path(M["velvet_red"], [( 0.036, 0.084, 0.006), ( 0.064, 0.114, 0.014), ( 0.072, 0.148, 0.020)], [0.013, 0.011, 0.009], sectors=8)
+    m.add_sphere(M["diorama_snow_cap"], 0.0115, pos=( 0.072, 0.152, 0.021), rings=7, sectors=10)
+
+    # 5. TWO Leaping Glowing-Antler Reindeer Pulling Ahead (+Z)!
+    collar_l = _add_leaping_reindeer(m, M, pos=(-0.068, 0.016, 0.325), pitch_rad=-0.22, is_rudolph=True,  scale=1.18)
+    collar_r = _add_leaping_reindeer(m, M, pos=( 0.068, 0.002, 0.285), pitch_rad=-0.16, is_rudolph=False, scale=1.15)
+
+    # 6. Graceful Curved Golden Harness Reins & Sleigh Trace Shafts!
+    hand_l = (-0.034, 0.062, 0.058)
+    for collar_p, mid_x in ((collar_l, -0.054), (collar_r, 0.048)):
+        rein_pts = [
+            hand_l,
+            (mid_x * 0.7, 0.048, 0.125),
+            (mid_x,       0.026, 0.215),
+            collar_p,
+        ]
+        m.add_tube_path(M["star_crown_glow"], rein_pts, 0.0028, sectors=6)
+    # Lower trace straps connecting prow runners to reindeer flanks
+    m.add_tube_path(M["engraved_gold"], [(-0.066, 0.008, 0.132), (-0.068, -0.008, 0.225), (-0.068, 0.010, 0.305)], 0.0032, sectors=6)
+    m.add_tube_path(M["engraved_gold"], [( 0.066, 0.008, 0.132), ( 0.068, -0.012, 0.205), ( 0.068, -0.002, 0.268)], 0.0032, sectors=6)
+    return m
+
+
+def build_sp_golden_halo(tex: ProceduralTextureLibrary, M: Dict[str, PBRMaterial]) -> PBRMeshBuilder:
+    """
+    V7 Hidden-Edition (SP / SSR+) Dazzling Starlight Aura Ring + Floating Crown Gems!
+    - Origin (0, 0, 0) at base y = 0.0, outer radius ~0.056m, height y = 0.004 .. 0.116m
+    - Lightweight (~1,800 tris, < 0.2 MB, ZERO heavy bitmaps -> near-zero VRAM impact!)
+    """
+    m = PBRMeshBuilder("sp_golden_halo", tex)
+    # Subtle glowing golden-aurora + brushed-brass ground resonance ring (y = 0.005)
+    m.add_torus(M["brass"],           0.050, 0.0020, pos=(0.0, 0.003, 0.0), major_seg=28, minor_seg=6)
+    m.add_torus(M["star_crown_glow"], 0.052, 0.0022, pos=(0.0, 0.005, 0.0), major_seg=28, minor_seg=6)
+    m.add_torus(M["aurora_cyan"],     0.056, 0.0014, pos=(0.0, 0.004, 0.0), major_seg=28, minor_seg=6)
+
+    # Twin interwoven tilted golden & aurora starlight aura rings encircling the figure (y = 0.064)
+    m.add_torus(M["star_crown_glow"], 0.055, 0.0024, pos=(0.0, 0.064, 0.0), rot=(0.28, 0.0,  0.18), major_seg=32, minor_seg=8)
+    m.add_torus(M["aurora_cyan"],     0.053, 0.0016, pos=(0.0, 0.066, 0.0), rot=(-0.24, 0.6, -0.22), major_seg=28, minor_seg=6)
+
+    # 6 Tiny Faceted Floating Crystal Stars & Crown Gems orbiting y = 0.042 .. 0.112m!
+    for i in range(6):
+        ang = 2.0 * math.pi * i / 6.0
+        r = 0.055 if i % 2 == 0 else 0.048
+        y = 0.044 + (i % 3) * 0.026 + (0.010 if i % 2 == 1 else 0.0)
+        sx, sz = math.cos(ang) * r, math.sin(ang) * r
+        if i % 2 == 0:
+            m.add_star3d(M["star_crown_glow"], 0.0085, 0.0038, 0.0032, points=5, pos=(sx, y, sz), rot=(0.15, -ang, 0.0))
+        else:
+            m.add_crystal(M["aurora_cyan"], 0.0048, 0.013, sides=6, pos=(sx, y, sz), rot=(0.1, ang, 0.15))
+
+    # Radiant miniature SP Crown Star Arc hovering delicately at y = 0.110m!
+    m.add_torus(M["star_crown_glow"], 0.022, 0.0018, pos=(0.0, 0.110, 0.0), major_seg=24, minor_seg=6)
+    for k in range(3):
+        ang = math.radians(-45.0 + k * 45.0)
+        m.add_crystal(M["gold_glow"], 0.0036, 0.009, sides=4, pos=(math.sin(ang) * 0.022, 0.115, math.cos(ang) * 0.022))
+    return m
+
+
+# ---------------------------------------------------------------------------
 # Batch Export & Mirror into Android Assets + Manifest Metadata
 # ---------------------------------------------------------------------------
 
@@ -1110,10 +1563,140 @@ def main() -> None:
 
     diorama_builder, lantern_bulb = build_eco_diorama_base(tex, M)
 
+    import sys
+    only_diorama = "--only-diorama" in sys.argv
+    v5_update = "--v5-update" in sys.argv
+    v6_carriers = "--v6-carriers" in sys.argv
+    v7_finale = "--v7-finale" in sys.argv
+    if only_diorama:
+        src_path = os.path.join(src_models_dir, "eco_diorama_base.glb")
+        app_path = os.path.join(app_models_dir, "eco_diorama_base.glb")
+        tris, nbytes, bounds = diorama_builder.export_glb(src_path, max_tex_size=1024)
+        shutil.copy2(src_path, app_path)
+        print(f"=== Santa Gacha Desk V4.2: Updated ONLY eco_diorama_base.glb ===")
+        print(f"  [OK] eco_diorama_base.glb | {tris:6,d} tris | {nbytes / (1024 * 1024):5.2f} MB | y=[{bounds['min'][1]:+.3f}, {bounds['max'][1]:+.3f}]")
+        return
+
+    if v7_finale:
+        v7_targets = [
+            ("flying_santa_sleigh.glb", build_flying_santa_sleigh(tex, M), 256, 256),
+            ("sp_golden_halo.glb",      build_sp_golden_halo(tex, M),      128, 128),
+        ]
+        manifest_path = os.path.join(script_dir, "v3_asset_manifest.json")
+        manifest_data = {}
+        if os.path.exists(manifest_path):
+            with open(manifest_path, "r", encoding="utf-8") as mf:
+                manifest_data = json.load(mf)
+        manifest_data["v7GrandFinale"] = {
+            "flying_santa_sleigh.glb": {
+                "forwardAxis": "+Z",
+                "origin": "sleigh_center_0_0_0",
+                "tailTrailAnchorLocal": [0.0, -0.015, -0.200],
+                "bowLanternsLocal": [[-0.076, 0.038, 0.108], [0.076, 0.038, 0.108]],
+            },
+            "sp_golden_halo.glb": {
+                "origin": "figure_base_0_0_0",
+                "radius": 0.056,
+            },
+            "audio": [
+                "audio/bgm_finale_anthem.wav",
+                "audio/sfx_finale_fanfare.wav",
+                "audio/sfx_resonance_chime.wav",
+            ],
+        }
+        manifest_data.setdefault("models", {})
+        print("=== Santa Gacha Desk V7: Generating Flying Santa Sleigh & Hidden SP Golden Halo ===")
+        for fname, bld, a_cap, x_cap in v7_targets:
+            sp = os.path.join(src_models_dir, fname)
+            ap = os.path.join(app_models_dir, fname)
+            tris, nbytes, bounds = bld.export_glb(sp, max_tex_size=a_cap, max_aux_size=x_cap)
+            shutil.copy2(sp, ap)
+            manifest_data["models"][fname] = {"tris": tris, "bytes": nbytes, "bounds": bounds}
+            print(f"  [OK] {fname:<26s} | {tris:6,d} tris | {nbytes / (1024 * 1024):5.2f} MB | x=[{bounds['min'][0]:+.3f},{bounds['max'][0]:+.3f}] y=[{bounds['min'][1]:+.3f},{bounds['max'][1]:+.3f}] z=[{bounds['min'][2]:+.3f},{bounds['max'][2]:+.3f}]")
+        with open(manifest_path, "w", encoding="utf-8") as mf:
+            json.dump(manifest_data, mf, indent=2)
+        return
+
+    if v6_carriers:
+        v6_targets = [
+            ("holiday_control_pad.glb", build_holiday_control_pad(tex, M), 1024),
+            ("cabinet_crest_plaque.glb", build_cabinet_crest_plaque(tex, M), 1024),
+            ("fortune_scroll_frame.glb", build_fortune_scroll_frame(tex, M), 1024),
+        ]
+        manifest_path = os.path.join(script_dir, "v3_asset_manifest.json")
+        manifest_data = {}
+        if os.path.exists(manifest_path):
+            with open(manifest_path, "r", encoding="utf-8") as mf:
+                manifest_data = json.load(mf)
+        manifest_data["v6DiegeticCarriers"] = {
+            "holiday_control_pad.glb": {
+                "outerDimsMeters": [0.560, 0.145, 0.026],
+                "innerScreenMeters": [0.490, 0.095],
+                "screenFrontZ": 0.0080,
+                "recommendedComposePanelZ": 0.0120,
+            },
+            "cabinet_crest_plaque.glb": {
+                "outerDimsMeters": [0.500, 0.165, 0.028],
+                "innerScreenMeters": [0.440, 0.115],
+                "screenFrontZ": 0.0080,
+                "recommendedComposePanelZ": 0.0120,
+                "feetBottomY": -0.1050,
+                "cabinetCorniceTopY": 0.9090,
+                "recommendedMountOnCabinetY": 1.0120,
+            },
+            "fortune_scroll_frame.glb": {
+                "outerDimsMeters": [0.560, 0.160, 0.024],
+                "innerScreenMeters": [0.480, 0.115],
+                "screenFrontZ": 0.0080,
+                "recommendedComposePanelZ": 0.0120,
+            },
+        }
+        manifest_data.setdefault("models", {})
+        print("=== Santa Gacha Desk V6: Generating 3 Diegetic 3D Christmas UI Carriers ===")
+        for fname, bld, cap in v6_targets:
+            sp = os.path.join(src_models_dir, fname)
+            ap = os.path.join(app_models_dir, fname)
+            tris, nbytes, bounds = bld.export_glb(sp, max_tex_size=cap)
+            shutil.copy2(sp, ap)
+            manifest_data["models"][fname] = {"tris": tris, "bytes": nbytes, "bounds": bounds}
+            print(f"  [OK] {fname:<26s} | {tris:6,d} tris | {nbytes / (1024 * 1024):5.2f} MB | x=[{bounds['min'][0]:+.3f},{bounds['max'][0]:+.3f}] y=[{bounds['min'][1]:+.3f},{bounds['max'][1]:+.3f}] z=[{bounds['min'][2]:+.3f},{bounds['max'][2]:+.3f}]")
+        with open(manifest_path, "w", encoding="utf-8") as mf:
+            json.dump(manifest_data, mf, indent=2)
+        return
+
+    if v5_update:
+        v5_targets = [
+            ("eco_diorama_base.glb", diorama_builder, 1024),
+            ("gacha_machine.glb", build_gacha_machine(tex, M), 1024),
+            ("dome_capsules_a.glb", build_dome_capsules_a(tex, M), 512),
+            ("dome_capsules_b.glb", build_dome_capsules_b(tex, M), 512),
+        ]
+        manifest_path = os.path.join(script_dir, "v3_asset_manifest.json")
+        manifest_data = {}
+        if os.path.exists(manifest_path):
+            with open(manifest_path, "r", encoding="utf-8") as mf:
+                manifest_data = json.load(mf)
+        manifest_data["gachaDomeCenterLocal"] = list(DOME_CENTER_LOCAL)
+        manifest_data["gachaStarCrownLocal"] = [0.0, 0.388, 0.0]
+        manifest_data.setdefault("models", {})
+        print("=== Santa Gacha Desk V5: Updating Snow Diorama + Split Tumbling Dome Capsules ===")
+        for fname, bld, cap in v5_targets:
+            sp = os.path.join(src_models_dir, fname)
+            ap = os.path.join(app_models_dir, fname)
+            tris, nbytes, bounds = bld.export_glb(sp, max_tex_size=cap)
+            shutil.copy2(sp, ap)
+            manifest_data["models"][fname] = {"tris": tris, "bytes": nbytes, "bounds": bounds}
+            print(f"  [OK] {fname:<24s} | {tris:6,d} tris | {nbytes / (1024 * 1024):5.2f} MB | y=[{bounds['min'][1]:+.3f}, {bounds['max'][1]:+.3f}]")
+        with open(manifest_path, "w", encoding="utf-8") as mf:
+            json.dump(manifest_data, mf, indent=2)
+        return
+
     builders: List[Tuple[str, PBRMeshBuilder]] = [
-        # Core Gacha Machine + Eco-Diorama + 3D Display Cabinet
+        # Core Gacha Machine + Split Tumbling Dome Capsules + Eco-Diorama + 3D Display Cabinet
         ("gacha_machine.glb", build_gacha_machine(tex, M)),
         ("gacha_knob.glb", build_gacha_knob(tex, M)),
+        ("dome_capsules_a.glb", build_dome_capsules_a(tex, M)),
+        ("dome_capsules_b.glb", build_dome_capsules_b(tex, M)),
         ("eco_diorama_base.glb", diorama_builder),
         ("display_cabinet.glb", build_display_cabinet(tex, M)),
         # Multi-part physical unboxing gift boxes (Base + Separate Lid/Bow)
@@ -1141,6 +1724,9 @@ def main() -> None:
         ("fig_aurora_tree.glb", build_fig_aurora_tree(tex, M)),
         ("fig_golden_sleigh.glb", build_fig_golden_sleigh(tex, M)),
         ("display_pedestal.glb", build_display_pedestal(tex, M)),
+        ("holiday_control_pad.glb", build_holiday_control_pad(tex, M)),
+        ("cabinet_crest_plaque.glb", build_cabinet_crest_plaque(tex, M)),
+        ("fortune_scroll_frame.glb", build_fortune_scroll_frame(tex, M)),
     ]
 
     total_tris = 0

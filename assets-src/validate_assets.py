@@ -27,6 +27,8 @@ from PIL import Image
 EXPECTED_GLBS = [
     "gacha_machine.glb",
     "gacha_knob.glb",
+    "dome_capsules_a.glb",
+    "dome_capsules_b.glb",
     "eco_diorama_base.glb",
     "display_cabinet.glb",
     "unbox_gift_base_r.glb",
@@ -51,10 +53,16 @@ EXPECTED_GLBS = [
     "fig_aurora_tree.glb",
     "fig_golden_sleigh.glb",
     "display_pedestal.glb",
+    "holiday_control_pad.glb",
+    "cabinet_crest_plaque.glb",
+    "fortune_scroll_frame.glb",
+    "flying_santa_sleigh.glb",
+    "sp_golden_halo.glb",
 ]
 
 EXPECTED_WAVS = {
     "bgm_gacha_cozy.wav": 2,
+    "bgm_finale_anthem.wav": 2,
     "sfx_knob_crank.wav": 1,
     "sfx_capsule_drop.wav": 1,
     "sfx_open_r.wav": 1,
@@ -63,6 +71,8 @@ EXPECTED_WAVS = {
     "sfx_place_figure.wav": 1,
     "sfx_celebration.wav": 1,
     "sfx_ui_click.wav": 1,
+    "sfx_finale_fanfare.wav": 1,
+    "sfx_resonance_chime.wav": 1,
 }
 
 
@@ -181,7 +191,7 @@ def main() -> int:
         d_src = validate_wav(os.path.join(script_dir, "audio", name), ch)
         d_app = validate_wav(os.path.join(app_assets, "audio", name), ch)
         assert abs(d_src - d_app) < 1e-4, f"Mirror mismatch for {name}"
-    print(f"  [PASS] 9/9 .wav audio assets valid (48kHz 16-bit PCM, stereo BGM + 8 mono SFX)")
+    print(f"  [PASS] {len(EXPECTED_WAVS)}/{len(EXPECTED_WAVS)} .wav audio assets valid (48kHz 16-bit PCM, 2 stereo BGMs + 10 mono SFX)")
 
     png_checks = [
         (os.path.join(script_dir, "icons", "icon_bg.png"), 1024, 1024),

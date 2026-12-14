@@ -114,8 +114,8 @@
   ],
   "models": {
     "gacha_machine.glb": {
-      "tris": 35796,
-      "bytes": 13025424,
+      "tris": 23124,
+      "bytes": 13228272,
       "bounds": {
         "min": [
           -0.1225,
@@ -124,7 +124,7 @@
         ],
         "max": [
           0.1225,
-          0.412,
+          0.413,
           0.1315
         ]
       }
@@ -147,7 +147,7 @@
     },
     "eco_diorama_base.glb": {
       "tris": 21536,
-      "bytes": 14261444,
+      "bytes": 14904536,
       "bounds": {
         "min": [
           -0.2732,
@@ -528,6 +528,204 @@
           0.075
         ]
       }
+    },
+    "dome_capsules_a.glb": {
+      "tris": 7488,
+      "bytes": 2186984,
+      "bounds": {
+        "min": [
+          -0.0552,
+          -0.0512,
+          -0.0541
+        ],
+        "max": [
+          0.0549,
+          0.0472,
+          0.0514
+        ]
+      }
+    },
+    "dome_capsules_b.glb": {
+      "tris": 7488,
+      "bytes": 2187064,
+      "bounds": {
+        "min": [
+          -0.051,
+          -0.0432,
+          -0.0426
+        ],
+        "max": [
+          0.0494,
+          0.0511,
+          0.053
+        ]
+      }
+    },
+    "holiday_control_pad.glb": {
+      "tris": 11432,
+      "bytes": 5646236,
+      "bounds": {
+        "min": [
+          -0.2933,
+          -0.0752,
+          -0.052
+        ],
+        "max": [
+          0.2828,
+          0.0815,
+          0.0224
+        ]
+      }
+    },
+    "cabinet_crest_plaque.glb": {
+      "tris": 10336,
+      "bytes": 5596904,
+      "bounds": {
+        "min": [
+          -0.256,
+          -0.105,
+          -0.024
+        ],
+        "max": [
+          0.256,
+          0.1517,
+          0.024
+        ]
+      }
+    },
+    "fortune_scroll_frame.glb": {
+      "tris": 10124,
+      "bytes": 5634720,
+      "bounds": {
+        "min": [
+          -0.2795,
+          -0.099,
+          -0.0149
+        ],
+        "max": [
+          0.2795,
+          0.099,
+          0.0359
+        ]
+      }
+    },
+    "flying_santa_sleigh.glb": {
+      "tris": 15296,
+      "bytes": 2370996,
+      "bounds": {
+        "min": [
+          -0.1137,
+          -0.0592,
+          -0.172
+        ],
+        "max": [
+          0.1126,
+          0.1879,
+          0.4139
+        ]
+      }
+    },
+    "sp_golden_halo.glb": {
+      "tris": 2264,
+      "bytes": 171588,
+      "bounds": {
+        "min": [
+          -0.0574,
+          0.0013,
+          -0.0574
+        ],
+        "max": [
+          0.0631,
+          0.1195,
+          0.0574
+        ]
+      }
     }
+  },
+  "gachaDomeCenterLocal": [
+    0.0,
+    0.246,
+    0.0
+  ],
+  "gachaStarCrownLocal": [
+    0.0,
+    0.388,
+    0.0
+  ],
+  "v6DiegeticCarriers": {
+    "holiday_control_pad.glb": {
+      "outerDimsMeters": [
+        0.56,
+        0.145,
+        0.026
+      ],
+      "innerScreenMeters": [
+        0.49,
+        0.095
+      ],
+      "screenFrontZ": 0.008,
+      "recommendedComposePanelZ": 0.012
+    },
+    "cabinet_crest_plaque.glb": {
+      "outerDimsMeters": [
+        0.5,
+        0.165,
+        0.028
+      ],
+      "innerScreenMeters": [
+        0.44,
+        0.115
+      ],
+      "screenFrontZ": 0.008,
+      "recommendedComposePanelZ": 0.012,
+      "feetBottomY": -0.105,
+      "cabinetCorniceTopY": 0.909,
+      "recommendedMountOnCabinetY": 1.012
+    },
+    "fortune_scroll_frame.glb": {
+      "outerDimsMeters": [
+        0.56,
+        0.16,
+        0.024
+      ],
+      "innerScreenMeters": [
+        0.48,
+        0.115
+      ],
+      "screenFrontZ": 0.008,
+      "recommendedComposePanelZ": 0.012
+    }
+  },
+  "v7GrandFinale": {
+    "flying_santa_sleigh.glb": {
+      "forwardAxis": "+Z",
+      "origin": "sleigh_center_0_0_0",
+      "tailTrailAnchorLocal": [
+        0.0,
+        -0.015,
+        -0.2
+      ],
+      "bowLanternsLocal": [
+        [
+          -0.076,
+          0.038,
+          0.108
+        ],
+        [
+          0.076,
+          0.038,
+          0.108
+        ]
+      ]
+    },
+    "sp_golden_halo.glb": {
+      "origin": "figure_base_0_0_0",
+      "radius": 0.056
+    },
+    "audio": [
+      "audio/bgm_finale_anthem.wav",
+      "audio/sfx_finale_fanfare.wav",
+      "audio/sfx_resonance_chime.wav"
+    ]
   }
 }
